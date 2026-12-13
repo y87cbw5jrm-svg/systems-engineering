@@ -4,6 +4,7 @@
 
 ## Running it
 
-Claude runs the interview, so the page only works on claude.ai. Anywhere else, such as
-opening `index.html` in a browser or GitHub Pages, it loads but says Claude isn't available, and the
-interview can't start. Its save button also needs claude.ai.
+Claude runs the interview, so it runs only on claude.ai. Anywhere else, such as the live site or
+`index.html` opened in a browser, the page shows an **Open in Claude** button in place of **Start the
+interview**. It opens the page on claude.ai, where visitors sign in with their own Claude account to
+run the interview. The save button also needs claude.ai.

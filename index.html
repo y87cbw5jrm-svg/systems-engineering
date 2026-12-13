@@ -28,6 +28,7 @@ button{cursor:pointer}
 .btn.pri{background:var(--ink);color:var(--bg)}
 .btn:hover{background:var(--soft)}
 .btn.pri:hover{background:color-mix(in srgb,var(--ink) 82%,var(--red))}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -156,7 +157,7 @@ body{overflow:visible;display:block}
     <p>Describe it in your own words. Claude then asks one multiple-choice question at a time, and you pick an answer or write your own, until the specification is sound by Hall’s systems engineering and Roozenburg &amp; Eekels’ design method, and clear enough to build. You finish with a build prompt for an AI coding agent.</p>
     <label for="req" class="sr">Your prompt</label>
     <textarea id="req" rows="5" placeholder="For example: we need an app so our volunteers can sign up for shifts."></textarea>
-    <div class="btns"><button class="btn pri" id="bStart">Start the interview</button><button class="btn" id="bEx">See an example</button></div>
+    <div class="btns"><a class="btn pri" id="bClaude" href="https://claude.ai/artifact/GBywB3syW4FBwExZ31Po8T" hidden>Open in Claude</a><button class="btn pri" id="bStart">Start the interview</button><button class="btn" id="bEx">See an example</button></div>
     <p class="msg" id="startMsg" aria-live="polite"></p>
     <div class="chips" id="exs"></div>
     <ol class="steps">
@@ -372,7 +373,7 @@ function parseJSON(t){t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}'
 
 const NOOPT=/^(other|something else|i don.?t know|not sure|skip)\b/i;
 const optsSan=x=>arr(x,o=>{const ob=o&&typeof o==='object',l=str(ob?o.label:o,160);return l&&!NOOPT.test(l)?{label:l,detail:ob?str(o.detail,240):'',sug:ob&&o.suggested===true}:null},6);
-const NOCLAUDE='Claude is not available in this view. Copy the interviewer prompt to go on in any AI chat.';
+let NOCLAUDE='Claude is not available in this view. Copy the interviewer prompt to go on in any AI chat.',STARTNO='Claude is not available in this view, so the interview cannot run here. Copy the interviewer prompt below and use it in any AI chat.';
 const ERR={cancelled:'Stopped. Ask again when you are ready.',not_granted:'Claude is not allowed for this page. '+NOCLAUDE.split('. ')[1],sampling_disabled:'Claude is not available for this account. '+NOCLAUDE.split('. ')[1],rate_limited:'Too many requests just now. Wait a minute, then ask again.',invalid_json:'The answer could not be read. Ask again.',truncated:'The answer was cut off. Ask again.',refused:'Claude could not carry out this request.',session_expired:'Sign in again, then ask again.'};
 const STOP=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
 async function turn(){if(busy)return;if(!sample){setMsg(sState==='wait'?'Connecting to Claude…':NOCLAUDE);paint();return}
@@ -447,7 +448,7 @@ function send(o={}){const P=pending();if(busy||!P)return;
 function sendLabel(){const P=pending(),k=P&&P.multi?sel.size:0;$('#bSend').textContent=k?`Send ${k} ${k===1?'choice':'choices'}`:'Send'}
 async function begin(){const t=$('#req').value.trim();if(!t){$('#req').focus();return}
  if(!sample&&sState==='wait'){$('#startMsg').textContent='Connecting to Claude…';await sP}
- if(!sample){$('#startMsg').textContent='Claude is not available in this view, so the interview cannot run here. Copy the interviewer prompt below and use it in any AI chat.';return}
+ if(!sample){$('#startMsg').textContent=STARTNO;return}
  $('#startMsg').textContent='';push();S=blank();sel=new Set();$('#ans').value='';S.request=t.slice(0,4000);$('#req').value='';tab('chat');paint();turn()}
 async function copy(t,ok,file){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){if(dl&&file){try{const r=await dl.save({filename:file,data:t});if(r?.status==='saved')toast('Copying is blocked here, so it was saved as a file')}catch(e2){toast('Copying is blocked here')}}else toast('Copying is blocked here')}}
 const fileName=()=>`Build prompt ${(S.spec.title||'untitled').replace(/[\\/:*?"<>|\u0000-\u001F]+/g,'-')}.md`;
@@ -510,7 +511,7 @@ function example(){const o=blank();o.ex=true;o.request='Can you build us a chatb
 
 /* boot */
 const sP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
-sP.then(s=>{sample=s;sState=s?'ok':'none';if(!s&&!$('#startMsg').textContent)$('#startMsg').textContent='Claude is not available in this view, so the interview cannot run here. Copy the interviewer prompt below and use it in any AI chat.';if(S)paint()});
+sP.then(s=>{sample=s;sState=s?'ok':'none';if(!s&&!window.claude){NOCLAUDE='Claude is not available here. Open this page in Claude and sign in with your Claude account to go on, or copy the interviewer prompt into any AI chat.';STARTNO='The interview runs on Claude. Open it in Claude and sign in with your Claude account to use it.';$('#bClaude').hidden=false;$('#bStart').hidden=$('#req').hidden=$('#exs').hidden=true;$('#startMsg').textContent=''}if(!s&&!$('#startMsg').textContent)$('#startMsg').textContent=STARTNO;if(S)paint()});
 (async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}if(dl)$('#bSave').hidden=false})();
 window.claude?.hot?.snapshot?.(()=>S);
 const valid=o=>o&&typeof o==='object'&&typeof o.request==='string'&&Array.isArray(o.turns)&&o.spec&&typeof o.spec==='object';
