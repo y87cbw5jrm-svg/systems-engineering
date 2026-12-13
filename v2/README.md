@@ -4,7 +4,7 @@ Systems Engineering turns a rough project idea into an editable AI prompt and a 
 
 ## Using Systems Engineering
 
-1. Open [version 2](https://y87cbw5jrm-svg.github.io/systems-engineering/v2/) or open the downloaded **Systems-Engineering.html** in a browser. In a repository checkout, the same page is **v2/index.html**. Enter an idea or choose one of the examples, then select **Start brief**. Plain text and Markdown notes are accepted up to 8,000 characters in total.
+1. Open [version 2](https://y87cbw5jrm-svg.github.io/systems-engineering/v2/) or [download the ZIP](https://github.com/y87cbw5jrm-svg/systems-engineering/archive/refs/tags/v2.zip), extract it and open **v2/index.html** in a browser. Enter an idea or choose one of the examples, then select **Start brief**. Plain text and Markdown notes are accepted up to 8,000 characters in total.
 2. Choose an answer or write your own. Use **Add a detail** for exceptions, thresholds and examples. Under requirements, select only the conditions that would make you reject an otherwise excellent proposal.
 3. Use **View brief** to inspect decisions. A label identifies details recognised in your initial description. You can change them, including the project type.
 4. Review the brief and change the suggested acceptance checks where necessary. **Ask another question** can explore your references, a potential failure, scope or another design choice. If you want to see alternatives, choose the comparison option during the interview.
