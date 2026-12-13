@@ -1,0 +1,13 @@
+# Local models, credentials, build products and browser test outputs
+.engine/
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+*.gguf
+dist/
+build/axe.min.js
+tests/screens/
+Systems-Engineering-source.zip
+.DS_Store
