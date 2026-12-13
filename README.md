@@ -1,5 +1,7 @@
 # Systems engineering
 
+**Live site:** https://y87cbw5jrm-svg.github.io/systems-engineering/
+
 ## Running it
 
 Claude runs the interview, so the page only works on claude.ai. Anywhere else, such as
