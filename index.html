@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specification interview</title>
+<meta name="claude:search" content="A simple interviewer for software specifications. You type what you want built, and Claude asks one multiple-choice question at a time, where you pick an answer or write your own, following Hall's systems engineering method and Roozenburg and Eekels' rules for a design specification, until twelve checks pass and the product is clear enough to build. The interview runs on the left; a live checklist and the growing specification sit on the right, with a build prompt for an AI coding agent to copy. Also known as a requirements interview, product brief or prompt refiner.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f0f0f0);--grey:light-dark(#666,#9d9d9d);--red:light-dark(#e4002b,#ff5470);--line:light-dark(#d9d9d9,#2e2e2e);--panel:light-dark(#f3f3f3,#161616);--soft:light-dark(#e8e8e8,#242424)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.disp{font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1.05}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top{border-top:6px solid var(--ink);border-bottom:1px solid var(--line);padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.top h1{margin:0;font-size:clamp(24px,3vw,34px)}
+.top p{color:var(--grey);font-size:15px;margin:4px 0 0}
+.hb{display:flex;gap:8px;margin-left:auto}
+.plat{display:flex;gap:8px;align-items:center;--claude-color:var(--ink);--claude-background:var(--bg);--claude-radius:0;--claude-height:36px;--claude-font-family:Archivo,system-ui,sans-serif}
+.btn{min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--bg);font-size:15px;font-weight:600;border-radius:0}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--soft)}
+.btn.pri:hover{background:color-mix(in srgb,var(--ink) 82%,var(--red))}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lk{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:inherit;font-weight:600}
+textarea{display:block;width:100%;font-size:16px;background:var(--bg);border:1.5px solid var(--ink);border-radius:0;padding:10px 12px;line-height:1.45;resize:vertical}
+textarea:disabled{opacity:.5}
+.msg{font-size:14px;margin:10px 0 0;color:var(--grey)}
+.msg:empty{display:none}
+.start{flex:1;overflow:auto;padding:clamp(28px,7vh,80px) max(5vw,16px)}
+.start>div{max-width:760px;margin:0 auto}
+.start h2{font-size:clamp(34px,5.4vw,54px);margin:0}
+.start p{color:var(--grey);max-width:62ch;margin:12px 0 0}
+.start .msg{color:var(--red)}
+#req{font-size:clamp(18px,2.2vw,22px);min-height:150px;margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:40px;border:1px solid var(--line);background:var(--panel);padding:6px 12px;font-size:14px;text-align:left;border-radius:0;line-height:1.3}
+.chips button:hover{border-color:var(--ink)}
+.steps{list-style:none;padding:14px 0 0;margin:36px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:3px solid var(--ink)}
+.steps b{display:block;font-size:28px}
+.steps span{font-size:14px;color:var(--grey);display:block;margin-top:4px}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr)}
+.tabs{display:none}
+.chat{overflow:auto;padding:22px max(3vw,16px) 48px}
+.chat>*{max-width:720px;margin-inline:auto}
+.side{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:22px max(2.4vw,16px) 56px}
+.log{list-style:none;padding:0;margin-top:0;margin-bottom:0}
+.log>li{border-top:1px solid var(--line);padding:12px 0}
+.log .exn{border:0;padding:0 0 10px;font-size:14px;color:var(--grey)}
+.log .req{border-top:3px solid var(--ink)}
+.log small{display:block;font-size:13px;color:var(--grey)}
+.log .req p{font-size:19px;font-weight:600;margin:4px 0 0;white-space:pre-line}
+.log .q{font-weight:600;margin:0;display:grid;grid-template-columns:2em minmax(0,1fr)}
+.log .q span{color:var(--grey);font-weight:400;font-variant-numeric:tabular-nums}
+.log .a{margin:4px 0 0 2em;padding-left:10px;border-left:2px solid var(--ink);white-space:pre-line}
+.got{font-size:13px;color:var(--red);margin:4px 0 0 2em}
+.log .req .got{margin-left:0;font-size:13px;font-weight:400}
+.now{border-top:3px solid var(--ink);padding-top:14px;margin-top:4px}
+.now .note{font-size:15px;color:var(--grey);margin:0 0 10px;white-space:pre-line}
+.now .q{font-size:clamp(20px,2.2vw,24px);font-weight:700;line-height:1.3;margin:0;white-space:pre-line}
+.now .why{font-size:14px;color:var(--grey);margin:6px 0 0}
+.now .rd{font-size:clamp(28px,3.4vw,38px);margin:0 0 10px}
+.wait::after{content:'Thinking';color:var(--grey);font-weight:400;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
+.hint{font-size:13px;font-weight:700;color:var(--grey);margin:14px 0 0}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opts:empty{display:none}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;min-height:50px;padding:11px 14px;text-align:left;border:1.5px solid var(--ink);background:var(--bg);border-radius:0;font-size:16px;line-height:1.35}
+.opt:hover{background:var(--soft)}
+.opt .k{font-weight:800;color:var(--grey)}
+.opt b{font-weight:650}
+.opt .d{display:block;font-size:14px;color:var(--grey);margin-top:2px}
+.opt .sg{font-style:normal;font-size:12px;font-weight:700;color:var(--red);margin-left:8px;white-space:nowrap}
+.opt.m .k{align-self:start;width:20px;height:20px;margin-top:1px;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:14px;line-height:1;color:var(--ink)}
+.opt[aria-pressed=true],.opt[aria-pressed=true]:hover{background:var(--ink);color:var(--bg)}
+.opt[aria-pressed=true] .k{border-color:var(--bg);color:var(--bg)}
+.opt[aria-pressed=true] .k::after{content:'✓'}
+.opt[aria-pressed=true] .d,.opt[aria-pressed=true] .sg{color:inherit;opacity:.75}
+.al{display:block;font-size:14px;font-weight:700;margin-top:16px}
+#ans{margin-top:6px;min-height:72px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score b{font-size:44px}
+.score span{font-size:15px;color:var(--grey)}
+.meter{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:10px}
+.meter i{height:14px;border:1.5px solid var(--ink)}
+.meter i.ok{background:var(--ink)}
+.side h3{font-size:13px;color:var(--grey);font-weight:600;margin:24px 0 6px}
+.ck{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.ck li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:6px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.ck .m{font-weight:800;font-size:16px;line-height:1.25}
+.ck b{font-size:15px}
+.ck small{color:var(--grey);font-size:12px;margin-left:6px}
+.ck p{margin:2px 0 0}
+.ck li.ok p{color:var(--grey)}
+.ck li:not(.ok) .m{color:var(--red)}
+details.bp{margin-top:12px}
+details.bp summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+pre{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);border-left:3px solid var(--ink);padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;max-height:60vh;overflow:auto}
+.spec{margin-top:28px;border-top:6px solid var(--ink);padding-top:12px}
+.spec h2{font-size:clamp(22px,2.4vw,28px);margin:0}
+.spec .rq{color:var(--grey);font-style:italic;margin:6px 0 0}
+.spec section{border-top:1px solid var(--line);margin-top:14px;padding-top:8px}
+.spec h4{font-size:15px;margin:0 0 4px}
+.spec p,.spec li{font-size:14.5px}
+.spec p{margin:0 0 6px}
+.spec ul{margin:0 0 6px;padding-left:1.1em}
+.spec ul.ids{list-style:none;padding:0}
+.spec ul.ids>li{margin:0 0 6px}
+.spec small{color:var(--grey);font-size:13px}
+.spec .bad{color:var(--red)}
+.spec .fn{margin-bottom:8px}
+.spec .fn p{margin:0}
+.spec .lbl{font-size:13px;color:var(--grey);margin:6px 0 2px}
+.spec .empty{color:var(--grey);margin-top:14px}
+q{quotes:'“' '”'}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px);z-index:9}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:899px){
+html,body{height:auto}
+body{overflow:visible;display:block}
+.work{display:block}
+.tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:48px;border:0;background:none;font-weight:700;font-size:16px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{border-bottom-color:var(--ink)}
+.chat,.side{overflow:visible}
+.side{border-left:0;min-height:60vh}
+.work[data-tab=chat] .side,.work[data-tab=side] .chat{display:none}
+.steps{grid-template-columns:minmax(0,1fr);gap:10px}
+.steps li{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:baseline}
+.steps b{font-size:22px}
+.steps span{margin:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1 class="disp">Specification interview</h1><p id="pn">From a prompt to something clear enough to build</p></div>
+  <div class="hb"><button class="btn sm" id="bUndo" disabled>Undo</button><button class="btn sm" id="bNew">New interview</button></div>
+  <div class="plat"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+</header>
+
+<section class="start" id="start" hidden>
+  <div>
+    <h2 class="disp">What should be built?</h2>
+    <p>Describe it in your own words. Claude then asks one multiple-choice question at a time, and you pick an answer or write your own, until the specification is sound by Hall’s systems engineering and Roozenburg &amp; Eekels’ design method, and clear enough to build. You finish with a build prompt for an AI coding agent.</p>
+    <label for="req" class="sr">Your prompt</label>
+    <textarea id="req" rows="5" placeholder="For example: we need an app so our volunteers can sign up for shifts."></textarea>
+    <div class="btns"><button class="btn pri" id="bStart">Start the interview</button><button class="btn" id="bEx">See an example</button></div>
+    <p class="msg" id="startMsg" aria-live="polite"></p>
+    <div class="chips" id="exs"></div>
+    <ol class="steps">
+      <li><b class="disp">1</b><span>You give a prompt: what you want, in your own words.</span></li>
+      <li><b class="disp">2</b><span>Claude asks about the need, the goal, the measures and the limits, then about what to build, until all twelve checks pass. Pick an answer or write your own.</span></li>
+      <li><b class="disp">3</b><span>You confirm the read-back and copy the build prompt.</span></li>
+    </ol>
+    <p>No Claude in this view? <button class="lk" id="bPre">Copy the interviewer prompt</button> and use it in any AI chat.</p>
+  </div>
+</section>
+
+<main class="work" id="work" data-tab="chat" hidden>
+  <nav class="tabs" role="tablist" aria-label="View"><button role="tab" id="tChat" aria-selected="true">Interview</button><button role="tab" id="tSide" aria-selected="false">Specification</button></nav>
+  <section class="chat" id="chat" aria-label="Interview">
+    <ol class="log" id="log"></ol>
+    <div class="now" id="now">
+      <div id="nowQ" aria-live="polite"></div>
+      <div class="opts" id="opts" role="group" aria-labelledby="qText"></div>
+      <label for="ans" class="al" id="ansL">Your answer</label>
+      <textarea id="ans" rows="2"></textarea>
+      <div class="btns"><button class="btn pri" id="bSend">Send</button><button class="btn" id="bDunno">I don’t know</button><button class="btn" id="bSkip">Skip</button><button class="btn" id="bStop" hidden>Stop</button><button class="btn pri" id="bRetry" hidden>Ask again</button><button class="btn" id="bPre2" hidden>Copy the interviewer prompt</button></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+  </section>
+  <aside class="side" id="side" aria-label="Specification">
+    <div class="score"><b class="disp" id="rN">0 of 12</b><span id="rT"></span></div>
+    <div class="meter" id="meter" aria-hidden="true"></div>
+    <div class="btns"><button class="btn pri" id="bCopy">Copy build prompt</button><button class="btn" id="bSave" hidden>Save as Markdown</button></div>
+    <details class="bp" id="bpBox"><summary>Read the build prompt</summary><pre id="bp"></pre></details>
+    <div id="checks"></div>
+    <article class="spec" id="spec"></article>
+  </aside>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const unq=t=>String(t||'').trim().replace(/\s+/g,' ').replace(/^[“"‘']+|[”"’']+$/g,'');
+const cut=t=>String(t).replace(/[.!?]+$/,'');
+const normT=t=>String(t||'').toLowerCase().replace(/[“”"‘’'`.,!?;:()\[\]\s–—-]+/g,' ').trim();
+const normId=t=>String(t||'').replace(/[\s-]+/g,'').toUpperCase();
+const str=(x,n=2000)=>typeof x==='string'?x.trim().slice(0,n):typeof x==='number'?String(x):'';
+const arr=(x,f,n=40)=>(Array.isArray(x)?x:[]).map(f).filter(Boolean).slice(0,n);
+const strs=x=>arr(x,v=>str(v,500));
+const PRI={M:'required',S:'wish',C:'option'};
+
+/* the twelve checks: sound by Hall and Roozenburg & Eekels, and clear enough to build */
+const CHECKS=[
+ ['problem','Problem','What happens now, for whom, and at what cost','R&E §6.2.2; Hall §4.4','s'],
+ ['wants','Wants','In the client’s own words, each traced to an objective','R&E §6.6.2, §6.4.1','s'],
+ ['goal','Goal','The situation wanted, without naming a solution','Hall p. 94','s'],
+ ['objectives','Objectives','Each with a measure and a target','R&E §6.4.3; Hall §4.5.2','s'],
+ ['priorities','Requirements and wishes','Thresholds that must be met; wishes weighted','R&E §6.3.3','s'],
+ ['boundaries','Boundaries','Side effects to avoid, constraints with reasons, out of scope','R&E §6.2.2','s'],
+ ['alternatives','Alternatives','Three or more weighed, one without new software','Hall §4.3; R&E §9.4.1','s'],
+ ['users','Users','Who uses it, and for what','R&E §6.5.2','b'],
+ ['functions','Functions','Each serving an objective, with testable acceptance criteria','R&E §6.3.6, §6.4.3','b'],
+ ['data','Data and connections','What goes in, what is kept, what comes out','Hall §4.4.4','b'],
+ ['platform','Platform','Where it runs, technology, hosting, language','R&E §6.3.5','b'],
+ ['practical','Budget and deadline','Realisable with the means and time available','R&E §6.4.6; Hall §4.3.3','b']];
+
+const METHOD=`You are a systems engineer. A client has given you a prompt describing something they want built. Interview them, one question at a time, until the specification is sound by the standards of Hall (A Methodology for Systems Engineering, 1962) and Roozenburg & Eekels (Product Design: Fundamentals and Methods, 1995), and clear enough that a developer or an AI coding agent can build the product without guessing.
+
+The specification is good enough when these twelve checks pass:
+1. problem: what happens now, who has the problem, what it costs, and what happens if nothing is done (R&E §6.2.2; Hall §4.4).
+2. wants: what the client and others involved want, in their own words, quoted exactly from what they said. Never invent or polish a want: this is the voice of the customer (R&E §6.6.2). Every want leads to an objective and every objective comes from a want (validity, R&E §6.4.1).
+3. goal: the situation that should exist afterwards, without naming a solution. Asked for a better mousetrap, first find out whether the need is to get rid of mice (Hall p. 94). To choose the wrong objective is to solve the wrong problem (p. 105).
+4. objectives: each with a measure (what is observed) and a target, on the highest scale of measurement it allows (R&E §6.4.3, §6.5.3; Hall §4.5.2).
+5. priorities: requirements are thresholds that every acceptable solution must meet, set near the minimum that is really needed, not near the ideal; wishes are better-is-better and share 100 points of weight (R&E §6.3.3).
+6. boundaries: side effects that must not happen, constraints each with its reason, and what is out of scope. A constraint without a reason may be self-imposed and shut out good solutions (Ackoff, in R&E §6.2.2).
+7. alternatives: at least three ways to meet the need, including one without new software, weighed first against the requirements (which filter) and then on the weighted wishes (which rank). The client chooses one (Hall §4.3; R&E fig. 6.2, §9.4.1).
+8. users: who uses it, and for what.
+9. functions: what the product must do, each serving one objective, with two to five acceptance criteria that can be tested: one behaviour each, numbers where they help, performance rather than technology.
+10. data: what goes in, what is kept, what comes out, and which other systems it connects to (Hall's input-output analysis, §4.4.4).
+11. platform: where it runs, the technology and hosting (or "builder's choice"), and the language of the interface.
+12. practical: the budget and the deadline, and whether the whole is realisable with them (R&E §6.4.6).
+
+How to interview:
+- Ask one question at a time, as multiple choice: offer two to five likely answers, specific to this client and to what you know so far, and the client picks one or writes their own. Good answers cover the realistic range, so that the client recognises theirs, and differ in ways that matter for the design. Short, plain words, in the language the client writes in.
+- Let the client choose several answers when more than one can be true at once, such as who will use it, which data it needs or which alternatives to weigh.
+- About the problem and what the client wants, offer what you suspect, phrased as the client would say it. Whatever the client picks or writes is then their own words: record it exactly as a want.
+- Mark an answer as suggested only when you would advise it and can say why, such as a sensible target, a default for hosting, or the alternative that best meets the requirements. Never suggest an answer about what the client wants or how things are now.
+- Start with the problem and the wants, then the goal and the objectives, then the boundaries and the alternatives, then users, functions, data, platform, budget and deadline. Go back when an answer changes something earlier.
+- Do not discuss solutions or technology before the objectives are clear. When the client names a solution, ask what should be different once it exists, and for whom.
+- Climb with "why does that matter?" from a means to the end behind it; come down with "how would you know it worked?" from an end to a measure.
+- Treat vague words such as fast, easy, user-friendly or secure as questions: what would be observed, and how much is enough?
+- Do the drafting yourself. Propose objectives, targets, functions and acceptance criteria from what you know, and offer them as answers to confirm or correct, rather than asking the client to write these.
+- When the client does not know, propose a sensible default and record it as an assumption. Leave details a competent builder can decide as "builder's choice"; do not ask about them.
+- Keep the interview as short as the product allows: a small tool needs fewer questions than a large system.
+- Every four or five answers, summarise briefly. When every check passes, read the whole specification back in short lines and ask the client to confirm it.`;
+
+const FORMAT=`Reply with one JSON object only, no other text, with the keys in this order:
+{"question":"","why":"","options":[{"label":"","detail":"","suggested":false}],"multi":false,"note":"","update":{},"open":{},"done":false}
+
+- question: your next question, only one. "" only when done.
+- why: why you ask it, in at most 12 words.
+- options: two to five answers to choose from. label: the answer as the client would say it, in at most 8 words. detail: optional, at most 15 words on what it means or what follows from it. suggested: true for the answer you advise, if any. The page always gives the client a box for their own answer and buttons for "I don't know" and "Skip", so never offer those, or "Other". For the read-back, offer "Yes, that's right" and "Something needs to change". [] only when done.
+- multi: true when the client may choose more than one answer.
+- note: one or two sentences on what you understood from the last answer; a short summary every four or five answers; the read-back when every check passes.
+- update: only the sections that change, each with its complete new value. The sections:
+  "title": "a short name for the product"
+  "problem": ""
+  "wants": [{"id":"N1","text":"the client's exact words","who":"who said it"}]
+  "goal": ""
+  "objectives": [{"id":"O1","text":"","measure":"","target":"","type":"R","weight":0,"from":["N1"]}]  (type R for a requirement with weight 0, W for a wish with its share of 100)
+  "sideEffects": [""]
+  "constraints": ["the limit, because the reason"]
+  "outOfScope": [""]
+  "alternatives": [{"name":"","note":"how it does on the requirements and the wishes","chosen":false}]
+  "users": [{"role":"","tasks":""}]
+  "functions": [{"id":"F1","name":"","serves":"O1","priority":"M","criteria":[""]}]  (priority M required, S wish, C option)
+  "data": [""]
+  "platform": {"runsOn":"","technology":"","hosting":"","language":""}
+  "budget": ""
+  "deadline": ""
+  "assumptions": ["Assumed: ...", "Open: ..."]
+- open: for each of the twelve checks that does not pass yet in your judgement, its key and what is missing, in a few words, such as {"functions":"F2 has no testable criteria"}. Leave out the checks that pass.
+- done: true only when every check passes and the client has confirmed your read-back.`;
+
+const SAN={
+ title:x=>str(x,120),
+ problem:x=>str(x,3000),
+ goal:x=>str(x,1500),
+ wants:x=>arr(x,(w,i)=>{const t=unq(str(w?.text??w,600));return t?{id:normId(str(w?.id,8))||'N'+(i+1),text:t,who:str(w?.who,80)}:null}),
+ objectives:x=>arr(x,(o,i)=>{const t=str(o?.text??o?.objective,200);if(!t)return null;const k=/^w/i.test(str(o.type))?'W':'R';return {id:normId(str(o.id,8))||'O'+(i+1),text:t,measure:str(o.measure,400),target:str(o.target,240),type:k,weight:k==='W'?Math.max(0,Math.min(100,Math.round(+o.weight||0))):0,from:strs(o.from).map(normId)}}),
+ sideEffects:strs,constraints:strs,outOfScope:strs,data:strs,assumptions:strs,
+ alternatives:x=>arr(x,a=>{const n=str(a?.name??a,120);return n?{name:n,note:str(a?.note,500),chosen:!!a?.chosen}:null},8),
+ users:x=>arr(x,u=>{const r=str(u?.role??u,120);return r?{role:r,tasks:str(u?.tasks,400)}:null}),
+ functions:x=>arr(x,(f,i)=>{const n=str(f?.name,140);return n?{id:normId(str(f.id,8))||'F'+(i+1),name:n,serves:normId(str(f.serves,8)),priority:PRI[f.priority]?f.priority:'M',criteria:strs(f.criteria).slice(0,10)}:null},60),
+ platform:x=>({runsOn:str(x?.runsOn,300),technology:str(x?.technology,300),hosting:str(x?.hosting,300),language:str(x?.language,120)}),
+ budget:x=>str(x,200),deadline:x=>str(x,200)};
+const SEC={title:'the title',problem:'the problem',wants:'the wants',goal:'the goal',objectives:'the objectives',sideEffects:'side effects',constraints:'constraints',outOfScope:'out of scope',alternatives:'alternatives',users:'users',functions:'functions',data:'data and connections',platform:'the platform',budget:'the budget',deadline:'the deadline',assumptions:'assumptions'};
+const EMPTY={platform:{runsOn:'',technology:'',hosting:'',language:''}};
+
+const VAGUE=/\b(user[- ]friendly|easy|easily|intuitive(?:ly)?|simple|simply|fast|quick(?:ly)?|efficient(?:ly)?|robust|flexible|modern|seamless(?:ly)?|appropriate(?:ly)?|adequate(?:ly)?|sufficient(?:ly)?|good|nice|optimal|smooth(?:ly)?|reasonabl[ey]|scalable|reliabl[ey]|secure(?:ly)?|as (?:soon|fast|quickly|easily) as possible|etc)\b/i;
+const vague=t=>!/\d/.test(t)&&VAGUE.test(t);
+const SOLW=/\b(web ?apps?|apps?|websites?|platform|portal|dashboard|chat ?bots?|database|software)\b/i;
+const REASON=/\b(because|since|so that|so|as|due to|to avoid|to keep|otherwise|required by|in order to)\b|[:—–]/i;
+
+const LS='specint-v1';
+let S=null,hist=[],sel=new Set(),kbd=false,busy=false,ctl=null,streamQ='',sample=null,sState='wait',dl=null,saveT=0;
+const blank=()=>({v:1,ex:false,request:'',reqGot:'',spec:{},turns:[],open:{},done:false});
+
+function heard(){return normT([S.request,...S.turns.map(t=>t.a||'')].join(' \n '))}
+function rules(){const s=S.spec,R={},bad=(k,n)=>{if(R[k].ok)R[k]={ok:false,note:n}},W=s.wants||[],O=s.objectives||[],F=s.functions||[],ids=a=>list(a.map(x=>x.id)),pl=(a,o,m)=>a.length>1?m:o;
+ CHECKS.forEach(([k])=>R[k]={ok:true,note:''});
+ if((s.problem||'').length<40)bad('problem',s.problem?'Too thin: what happens now, and what it costs':'Not described yet');
+ const h=heard(),para=W.filter(w=>!h.includes(normT(w.text))),wIds=new Set(W.map(w=>w.id)),oIds=new Set(O.map(o=>o.id));
+ const lost=W.filter(w=>!O.some(o=>o.from.includes(w.id))),orph=O.filter(o=>!o.from.some(id=>wIds.has(id)));
+ if(!W.length)bad('wants','None recorded yet');else if(para.length)bad('wants',`${ids(para)} ${pl(para,'is','are')} not in the client’s own words`);else if(!O.length)bad('wants','Not traced to objectives yet');else if(lost.length)bad('wants',`${ids(lost)} not traced to an objective`);else if(orph.length)bad('wants',`${ids(orph)} ${pl(orph,'comes','come')} from no want`);
+ const sw=(s.goal||'').match(SOLW);if(!s.goal)bad('goal','Not stated yet');else if(sw)bad('goal',`Names a solution (“${sw[0]}”)`);
+ const nm=O.filter(o=>!o.measure),nt=O.filter(o=>!o.target),vg=O.filter(o=>o.type==='R'&&o.target&&vague(o.target));
+ if(!O.length)bad('objectives','None yet');else if(nm.length)bad('objectives',`${ids(nm)}: no measure`);else if(nt.length)bad('objectives',`${ids(nt)}: no target`);else if(vg.length)bad('objectives',`${ids(vg)}: vague target`);
+ const nw=O.filter(o=>o.type==='W'&&!o.weight);if(!O.length)bad('priorities','No objectives yet');else if(!O.some(o=>o.type==='R'))bad('priorities','No requirement: nothing every solution must meet');else if(nw.length)bad('priorities',`${ids(nw)}: wish without a weight`);
+ const nr=(s.constraints||[]).filter(c=>!REASON.test(c));if(!(s.sideEffects||[]).length)bad('boundaries','No side effects named');else if(!(s.outOfScope||[]).length)bad('boundaries','Nothing marked out of scope');else if(nr.length)bad('boundaries',`${nr.length} ${pl(nr,'constraint has','constraints have')} no reason`);
+ const A=s.alternatives||[];if(A.length<3)bad('alternatives',`${A.length} of at least 3 weighed`);else if(!A.some(a=>a.chosen))bad('alternatives','None chosen yet');
+ if(!(s.users||[]).length)bad('users','None named yet');
+ const ns=F.filter(f=>!oIds.has(f.serves)),fc=F.filter(f=>f.criteria.length<2),vc=[];F.forEach(f=>f.criteria.forEach((c,j)=>{if(vague(c))vc.push(`${f.id}.${j+1}`)}));
+ if(!F.length)bad('functions','None yet');else if(ns.length)bad('functions',`${ids(ns)} ${pl(ns,'serves','serve')} no objective`);else if(fc.length)bad('functions',`${ids(fc)}: fewer than 2 acceptance criteria`);else if(vc.length)bad('functions',`${list(vc.slice(0,4))}: vague criteria`);
+ if(!(s.data||[]).length)bad('data','Not described yet');
+ const p=s.platform||{};if(!p.runsOn)bad('platform','Where it runs is open');else if(!p.language)bad('platform','Language of the interface is open');
+ if(!s.budget)bad('practical',s.deadline?'No budget':'No budget or deadline');else if(!s.deadline)bad('practical','No deadline');
+ return R}
+function status(){const R=rules(),C=S.open||{};return CHECKS.map(([k,l,d,src,g])=>{const r=R[k],c=C[k],ok=r.ok&&!c;return {k,l,d,src,g,ok,note:!r.ok?r.note:c||''}})}
+
+/* the build prompt, from the specification */
+function buildPrompt(){const s=S.spec,W=s.wants||[],O=s.objectives||[],F=s.functions||[],L=[],li=a=>a.map(x=>'- '+x),wBy=id=>W.find(w=>w.id===id),oBy=id=>O.find(o=>o.id===id),open=status().filter(x=>!x.ok);
+ const Rq=O.filter(o=>o.type==='R'),Wi=O.filter(o=>o.type==='W'),ws=Wi.reduce((a,o)=>a+o.weight,0);
+ const oL=(o,w)=>`- ${o.id} ${o.text}${w}. Measure: ${o.measure||'not stated'}. Target: ${o.target||'not stated'}.${o.from.length?` From ${o.from.join(', ')}.`:''}`;
+ L.push(`# Build prompt: ${s.title||'untitled product'}`,'','You are going to build the product described below. It comes from an interview with the client that followed Hall’s systems engineering method and Roozenburg & Eekels’ rules for a design specification. Everything traces back to what the client said: each function serves an objective, and each objective comes from the client’s own words. When something is unclear, or two things conflict, go back to those words and ask. Do not guess.','');
+ L.push('## What the client wants','',`The request, as first put: “${unq(S.request)}”`,'');
+ if(s.problem)L.push(`The problem: ${s.problem}`,'');
+ if(W.length)L.push('In the client’s own words:','',...W.map(w=>{const os=O.filter(o=>o.from.includes(w.id)).map(o=>o.id);return `- ${w.id} “${w.text}”${w.who?` (${w.who})`:''}${os.length?` → ${os.join(', ')}`:''}`}),'');
+ if(s.goal)L.push(`The goal: ${s.goal}`,'');
+ L.push('## How the result is judged','');
+ if(Rq.length)L.push('Requirements. Each must be met: a result that fails one is not acceptable, however good it is otherwise.','',...Rq.map(o=>oL(o,'')),'');
+ if(Wi.length)L.push('Wishes. Better is better; when choices compete, the higher weight decides.','',...Wi.map(o=>oL(o,` (weight ${ws?Math.round(o.weight/ws*100):0}%)`)),'');
+ if(!O.length)L.push('No objectives are agreed yet. Ask the client how the result will be judged before you start.','');
+ if((s.users||[]).length)L.push('## Users','',...li(s.users.map(u=>u.role+(u.tasks?`: ${u.tasks}`:''))),'');
+ L.push('## What to build','','Build the required functions first, then the wishes; build options only after the client approves them. A function is done when every acceptance criterion demonstrably works.','');
+ ['M','S','C'].forEach(p=>F.filter(f=>f.priority===p).forEach(f=>{const o=oBy(f.serves),fw=o?o.from.map(wBy).filter(Boolean):[];
+  L.push(`### ${f.id} ${f.name} (${PRI[p]})`,'',o?`Why: serves ${o.id} “${cut(o.text)}”${fw.length?`, which comes from ${fw.map(w=>`${w.id} “${cut(w.text)}”`).join(' and ')}`:''}.`:'Why: not linked to an objective. Ask the client what it is for before you build it.','',
+   ...(f.criteria.length?['Acceptance criteria:',...f.criteria.map((c,j)=>`- [ ] ${f.id}.${j+1} ${c}`)]:['Acceptance criteria: none yet. Propose them and have the client approve them first.']),'')}));
+ if(!F.length)L.push('No functions are agreed yet. Propose them, each serving one of the objectives, and ask for approval.','');
+ if((s.data||[]).length)L.push('## Data and connections','',...li(s.data),'');
+ const p=s.platform||{},cons=[p.runsOn&&`Runs on: ${p.runsOn}`,p.technology&&`Technology: ${p.technology}`,p.hosting&&`Hosting: ${p.hosting}`,p.language&&`Language of the interface: ${p.language}`,s.budget&&`Budget: ${s.budget}`,s.deadline&&`Deadline: ${s.deadline}`,...(s.constraints||[])].filter(Boolean);
+ if(cons.length)L.push('## Platform and constraints','',...li(cons),'');
+ const dont=[...(s.sideEffects||[]).map(x=>`Must not happen: ${x}`),...(s.outOfScope||[]).map(x=>`Out of scope: ${x}`)];
+ if(dont.length)L.push('## Boundaries','',...li(dont),'');
+ const A=s.alternatives||[];if(A.length)L.push('## Why this solution','','The alternatives the client weighed:','',...li(A.map(a=>`${a.name}${a.chosen?' (chosen)':''}${a.note?`: ${a.note}`:''}`)),'');
+ const oq=[...(s.assumptions||[]),...open.map(x=>`Not settled yet: ${x.l.toLowerCase()} (${x.note}).`)];
+ L.push('## Open questions and assumptions','',...(oq.length?li(oq):['- None. Still ask about anything that is unclear.']),'');
+ L.push('## How to work','',...li(['Read everything first. Reply with your plan, the order of work and your questions. Write no code until the client approves the plan.','Work in small steps. Test each function against its acceptance criteria, automatically where you can.','Choose the simplest solution that meets the requirements: no functions, layers or dependencies this prompt does not ask for.','Use no real personal or production data while building.','End each work session with an honest status: what is done (with IDs), what is not, and what you decided.']));
+ return L.join('\n')}
+
+/* the interviewer prompt for any AI chat, when Claude is not available here */
+function interviewerPrompt(){const req=unq(S?.request||$('#req').value);return [METHOD,'','## My prompt','',req?`“${req}”`:'I will describe it in my first message.','',...(S&&Object.keys(S.spec).length?['## What is known so far','',JSON.stringify(S.spec,null,1),'']:[]),
+ '## How to ask me','','Write each question with its answers lettered A, B, C and so on, with a few words on what an answer means where that helps, and mark the one you suggest, if any. Say whether I may choose more than one, and end with “Or answer in your own words.” When I answer “I don’t know”, propose a sensible default and record it as an assumption.','',
+ '## When every check passes','','Read the specification back and ask me to confirm it. Then write the build prompt for an AI coding agent in Markdown, with these sections: What the client wants (the request, the problem, my wants in my own words with the objectives they lead to, the goal); How the result is judged (requirements, and wishes with their weights); Users; What to build (each function with why it is there, traced to an objective and a want, and its acceptance criteria as checkboxes); Data and connections; Platform and constraints; Boundaries; Why this solution; Open questions and assumptions; How to work (plan first, no code before approval, test each criterion, report honestly).','','Start now with your first question.'].join('\n')}
+
+function turnPrompt(){const T=S.turns.filter(t=>t.a!=null).slice(-40),bad=status().filter(x=>!x.ok),sp=Object.keys(S.spec).length?JSON.stringify(S.spec):'(empty)';
+ return [METHOD,'','## The client’s prompt','',`“${S.request}”`,'','## The specification so far','',sp,'','## Checks that do not pass yet','',bad.length?bad.map(x=>`- ${x.k}: ${x.note}`).join('\n'):'(none)','',
+  '## The interview so far','',T.length?T.map((t,i)=>[t.note?`Your note: ${t.note.slice(0,600)}`:'',`Q${i+1}: ${t.q||'(the read-back above)'}`,t.opts?.length?`Answers offered${t.multi?' (several could be chosen)':''}: ${t.opts.map(o=>o.label+(o.detail?` (${o.detail})`:'')).join(' | ')}`:'',`A${i+1}: ${t.a.slice(0,2000)}`].filter(Boolean).join('\n')).join('\n\n'):'No questions asked yet. Put into update what the prompt already tells you, with any wants quoted from it, then ask your first question.','',FORMAT].join('\n')}
+
+function applyUpdate(u){const got=[];if(!u||typeof u!=='object'||Array.isArray(u))return got;
+ for(const k of Object.keys(SEC)){if(!(k in u))continue;const v=SAN[k](u[k]),was=S.spec[k]??EMPTY[k]??(Array.isArray(v)?[]:'');if(JSON.stringify(v)!==JSON.stringify(was)){S.spec[k]=v;got.push(SEC[k])}}
+ return got}
+const partial=(t,k)=>{const m=new RegExp('"'+k+'"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)').exec(t||'');if(!m)return '';let s=m[1];for(let i=0;i<6&&s;i++){try{return JSON.parse('"'+s+'"')}catch(e){s=s.slice(0,-1)}}return ''};
+function parseJSON(t){t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)return null;const s=t.slice(a,b+1);for(const x of [s,s.replace(/,\s*([}\]])/g,'$1')]){try{const o=JSON.parse(x);if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch(e){}}return null}
+
+const NOOPT=/^(other|something else|i don.?t know|not sure|skip)\b/i;
+const optsSan=x=>arr(x,o=>{const ob=o&&typeof o==='object',l=str(ob?o.label:o,160);return l&&!NOOPT.test(l)?{label:l,detail:ob?str(o.detail,240):'',sug:ob&&o.suggested===true}:null},6);
+const NOCLAUDE='Claude is not available in this view. Copy the interviewer prompt to go on in any AI chat.';
+const ERR={cancelled:'Stopped. Ask again when you are ready.',not_granted:'Claude is not allowed for this page. '+NOCLAUDE.split('. ')[1],sampling_disabled:'Claude is not available for this account. '+NOCLAUDE.split('. ')[1],rate_limited:'Too many requests just now. Wait a minute, then ask again.',invalid_json:'The answer could not be read. Ask again.',truncated:'The answer was cut off. Ask again.',refused:'Claude could not carry out this request.',session_expired:'Sign in again, then ask again.'};
+const STOP=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+async function turn(){if(busy)return;if(!sample){setMsg(sState==='wait'?'Connecting to Claude…':NOCLAUDE);paint();return}
+ busy=true;streamQ='';const c=ctl=new AbortController();setMsg('');paint();
+ try{const res=await sample(turnPrompt(),{signal:c.signal,cache:false,onText:({text})=>{if(c!==ctl)return;const q=partial(text,'question'),el=$('#nowQ .q');if(q&&q!==streamQ){streamQ=q;if(el){el.textContent=q;el.classList.remove('wait')}}}});
+  if(c.signal.aborted)throw {code:'cancelled'};
+  const r=parseJSON(res?.text);if(!r)throw {code:res?.truncated?'truncated':'invalid_json'};
+  const got=applyUpdate(r.update),rec=S.turns[S.turns.length-1];
+  if(got.length){if(rec&&rec.a!=null)rec.got=`Noted: ${list(got)}.`;else if(!rec)S.reqGot=`Noted from the prompt: ${list(got)}.`}
+  S.open={};if(r.open&&typeof r.open==='object')CHECKS.forEach(([k])=>{const v=r.open[k];if(typeof v==='string'&&v.trim())S.open[k]=v.trim().slice(0,200)});
+  const bad=status().filter(x=>!x.ok),q=str(r.question,700),done=!!r.done&&!bad.length;
+  S.done=done;
+  S.turns.push({q:done?'':q||(bad.length?`One thing is still open. ${bad[0].l}: ${bad[0].note}. Can you tell me more?`:'Is anything in this specification wrong or missing?'),why:done?'':str(r.why,200),opts:done?[]:optsSan(r.options),multi:!done&&r.multi===true,note:str(r.note,3000),a:null});
+  ctl=null}
+ catch(e){if(c!==ctl)return;const code=c.signal.aborted?'cancelled':e?.code;setMsg(ERR[code]||'Something went wrong. Ask again.');if(STOP.includes(code)){sample=null;sState='none'}ctl=null}
+ finally{if(!ctl){busy=false;streamQ='';paint();toEnd();focusNow()}}}
+function focusNow(){if(!pending())return;const f=$('#opts .opt');if(f){if(kbd)f.focus({preventScroll:true})}else if(matchMedia('(pointer: fine)').matches)$('#ans').focus({preventScroll:true})}
+
+/* rendering */
+const setMsg=t=>{$('#msg').textContent=t};
+const pending=()=>{const l=S.turns[S.turns.length-1];return l&&l.a==null?l:null};
+function paint(){const has=!!S.request;$('#start').hidden=has;$('#work').hidden=!has;$('#bUndo').disabled=!hist.length;$('#bNew').hidden=!has;
+ $('#pn').textContent=has?(S.spec.title||'Untitled product')+(S.ex?' · example with fictional answers':''):'From a prompt to something clear enough to build';
+ save();if(!has)return;
+ const T=S.turns.filter(t=>t.a!=null),P=pending();
+ $('#log').innerHTML=`${S.ex?'<li class="exn">An example interview, half-way, with fictional answers. Go on answering, or start your own with New interview.</li>':''}<li class="req"><small>The prompt</small><p>${esc(S.request)}</p>${S.reqGot?`<p class="got">${esc(S.reqGot)}</p>`:''}</li>`+T.map((t,i)=>`<li><p class="q"><span>${i+1}</span>${esc(t.q||'Read-back')}</p><p class="a">${esc(t.a)}</p>${t.got?`<p class="got">${esc(t.got)}</p>`:''}</li>`).join('');
+ $('#nowQ').innerHTML=busy?`<p class="q${streamQ?'':' wait'}">${esc(streamQ)}</p>`:P?(P.q?`${P.note?`<p class="note">${esc(P.note)}</p>`:''}<p class="q" id="qText">${esc(P.q)}</p>${P.why?`<p class="why">${esc(P.why)}</p>`:''}${P.opts.length?`<p class="hint">${P.multi?'Choose all that apply':'Choose one'}</p>`:''}`
+   :`<p class="rd disp">Ready to build</p>${P.note?`<p class="note">${esc(P.note)}</p>`:''}<p class="why">All twelve checks pass and the specification is confirmed. Copy the build prompt, or write below what to change.</p><div class="btns"><button class="btn pri" data-copy>Copy build prompt</button></div>`)
+  :`<p class="why">${T.length?'Claude has not asked the next question yet.':'Claude has not asked the first question yet.'}</p>`;
+ const O=!busy&&P&&P.q?P.opts:[];
+ $('#opts').innerHTML=O.map((o,i)=>`<button type="button" class="opt${P.multi?' m':''}" data-opt="${i}"${P.multi?` aria-pressed="${sel.has(i)}"`:''}><span class="k" aria-hidden="true">${P.multi?'':String.fromCharCode(65+i)}</span><span><b>${esc(o.label)}</b>${o.sug?'<em class="sg">Suggested</em>':''}${o.detail?`<span class="d">${esc(o.detail)}</span>`:''}</span></button>`).join('');
+ const can=!!P&&!busy;$('#ans').disabled=!can;$('#ans').hidden=$('#ansL').hidden=!can;
+ $('#ansL').textContent=!P?'':!P.q?'What should change?':!O.length?'Your answer':P.multi?'Something else? Add it here':'Or write your own answer';sendLabel();
+ $('#bSend').hidden=!can;$('#bDunno').hidden=$('#bSkip').hidden=!can||!P.q;$('#bStop').hidden=!busy;$('#bRetry').hidden=busy||!!P||sState==='none';$('#bPre2').hidden=sState!=='none';
+ if(sState==='none'&&!$('#msg').textContent&&!P)setMsg(NOCLAUDE);
+ const st=status(),n=st.filter(x=>x.ok).length,all=n===st.length;
+ $('#rN').textContent=`${n} of ${st.length}`;
+ $('#rT').textContent=all?(S.done?'checks pass. Ready to build.':'checks pass. Confirm the read-back to finish.'):'checks pass. Keep answering until all do.';
+ $('#meter').innerHTML=st.map(x=>`<i class="${x.ok?'ok':''}"></i>`).join('');
+ $('#tSide').textContent=`Specification ${n}/${st.length}`;
+ $('#checks').innerHTML=[['s','Sound, by Hall and Roozenburg & Eekels'],['b','Clear enough to build']].map(([g,t])=>`<h3>${t}</h3><ul class="ck">${st.filter(x=>x.g===g).map(x=>`<li class="${x.ok?'ok':''}"><span class="m" aria-hidden="true">${x.ok?'✓':'○'}</span><div><b>${esc(x.l)}</b><span class="sr">${x.ok?', passes':', open'}</span><small>${esc(x.src)}</small><p>${esc(x.ok?x.d:x.note)}</p></div></li>`).join('')}</ul>`).join('');
+ $('#spec').innerHTML=specHTML();
+ if($('#bpBox').open)$('#bp').textContent=buildPrompt()}
+function specHTML(){const s=S.spec,W=s.wants||[],O=s.objectives||[],F=s.functions||[],h=heard(),sec=(t,b)=>b?`<section><h4>${t}</h4>${b}</section>`:'',p=t=>t?`<p>${esc(t)}</p>`:'',ul=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'',lb=(t,b)=>b?`<p class="lbl">${t}</p>${b}`:'',pl=s.platform||{};
+ const body=sec('Problem',p(s.problem))
+  +sec('Wants, in the client’s words',W.length?`<ul class="ids">${W.map(w=>{const os=O.filter(o=>o.from.includes(w.id)).map(o=>o.id);return `<li><b>${esc(w.id)}</b> <q>${esc(w.text)}</q>${w.who?` <small>${esc(w.who)}</small>`:''}${os.length?` <small>→ ${esc(os.join(', '))}</small>`:''}${h.includes(normT(w.text))?'':' <small class="bad">not the client’s words</small>'}</li>`}).join('')}</ul>`:'')
+  +sec('Goal',p(s.goal))
+  +sec('Objectives',O.length?`<ul class="ids">${O.map(o=>`<li><b>${esc(o.id)}</b> ${esc(o.text)} <small>${o.type==='R'?'requirement':`wish, weight ${o.weight}`}</small><br><small>Measure: ${esc(o.measure||'—')} · Target: ${esc(o.target||'—')}${o.from.length?` · from ${esc(o.from.join(', '))}`:''}</small></li>`).join('')}</ul>`:'')
+  +sec('Boundaries',lb('Must not happen',ul(s.sideEffects))+lb('Constraints',ul(s.constraints))+lb('Out of scope',ul(s.outOfScope)))
+  +sec('Alternatives',ul((s.alternatives||[]).map(a=>`${a.chosen?'Chosen: ':''}${a.name}${a.note?`. ${a.note}`:''}`)))
+  +sec('Users',ul((s.users||[]).map(u=>u.role+(u.tasks?`: ${u.tasks}`:''))))
+  +sec('Functions',F.map(f=>`<div class="fn"><p><b>${esc(f.id)}</b> ${esc(f.name)} <small>${PRI[f.priority]}${f.serves?` · serves ${esc(f.serves)}`:''}</small></p>${ul(f.criteria)}</div>`).join(''))
+  +sec('Data and connections',ul(s.data))
+  +sec('Platform',ul([pl.runsOn&&`Runs on: ${pl.runsOn}`,pl.technology&&`Technology: ${pl.technology}`,pl.hosting&&`Hosting: ${pl.hosting}`,pl.language&&`Language: ${pl.language}`].filter(Boolean)))
+  +sec('Budget and deadline',ul([s.budget&&`Budget: ${s.budget}`,s.deadline&&`Deadline: ${s.deadline}`].filter(Boolean)))
+  +sec('Assumptions and open questions',ul(s.assumptions));
+ return `<h2 class="disp">${esc(s.title||'Untitled product')}</h2><p class="rq"><q>${esc(unq(S.request))}</q></p>${body||'<p class="empty">The specification fills in as you answer.</p>'}`}
+function toEnd(){const c=$('#chat');if(!c||$('#work').hidden)return;if(getComputedStyle(c).overflowY!=='visible')c.scrollTop=c.scrollHeight;else if($('#work').dataset.tab==='chat'){const r=$('#now').getBoundingClientRect();if(r.top>innerHeight*.6||r.top<0)scrollTo({top:r.top+scrollY-60,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+const store=()=>{clearTimeout(saveT);try{if(S)localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+function save(){clearTimeout(saveT);saveT=setTimeout(store,250)}
+addEventListener('pagehide',store);document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
+let toastT=0;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+const halt=()=>{const c=ctl;ctl=null;busy=false;streamQ='';c?.abort()};
+
+/* actions */
+function send(o={}){const P=pending();if(busy||!P)return;
+ const own=String(o.text??$('#ans').value).trim(),picks=o.picks??(P.multi?[...sel].sort((x,y)=>x-y):[]),labels=picks.map(i=>P.opts[i]?.label).filter(Boolean);
+ const a=labels.length?labels.map(cut).join('; ')+(own?'. '+own[0].toUpperCase()+own.slice(1):''):own;
+ if(!a){$('#ans').focus();return}
+ push();P.a=a.slice(0,4000);P.picks=picks;P.own=o.text!=null?'':own;S.done=false;$('#ans').value='';sel=new Set();setMsg('');paint();toEnd();turn()}
+function sendLabel(){const P=pending(),k=P&&P.multi?sel.size:0;$('#bSend').textContent=k?`Send ${k} ${k===1?'choice':'choices'}`:'Send'}
+async function begin(){const t=$('#req').value.trim();if(!t){$('#req').focus();return}
+ if(!sample&&sState==='wait'){$('#startMsg').textContent='Connecting to Claude…';await sP}
+ if(!sample){$('#startMsg').textContent='Claude is not available in this view, so the interview cannot run here. Copy the interviewer prompt below and use it in any AI chat.';return}
+ $('#startMsg').textContent='';push();S=blank();sel=new Set();$('#ans').value='';S.request=t.slice(0,4000);$('#req').value='';tab('chat');paint();turn()}
+async function copy(t,ok,file){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){if(dl&&file){try{const r=await dl.save({filename:file,data:t});if(r?.status==='saved')toast('Copying is blocked here, so it was saved as a file')}catch(e2){toast('Copying is blocked here')}}else toast('Copying is blocked here')}}
+const fileName=()=>`Build prompt ${(S.spec.title||'untitled').replace(/[\\/:*?"<>|\u0000-\u001F]+/g,'-')}.md`;
+function copyBuild(){const n=status().filter(x=>!x.ok).length;copy(buildPrompt(),n?`Build prompt copied, with the ${n} open ${n===1?'check':'checks'} listed in it`:'Build prompt copied: paste it into your AI coding agent',fileName())}
+const copyPre=()=>copy(interviewerPrompt(),'Interviewer prompt copied: paste it into any AI chat','Interviewer prompt.md');
+const tab=t=>{$('#work').dataset.tab=t;$('#tChat').setAttribute('aria-selected',t==='chat');$('#tSide').setAttribute('aria-selected',t==='side')};
+$('#bStart').onclick=begin;
+$('#req').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();begin()}});
+$('#bSend').onclick=()=>send();
+$('#ans').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;if(e.ctrlKey||e.metaKey||matchMedia('(pointer: fine)').matches){e.preventDefault();send()}});
+$('#bDunno').onclick=()=>send({text:'I don’t know. Suggest something sensible and record it as an assumption.',picks:[]});
+$('#bSkip').onclick=()=>send({text:'Let’s skip this for now.',picks:[]});
+$('#bStop').onclick=()=>ctl?.abort();
+$('#bRetry').onclick=()=>turn();
+$('#nowQ').addEventListener('click',e=>{if(e.target.closest('[data-copy]'))copyBuild()});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-opt]'),P=pending();if(!b||!P||busy)return;const i=+b.dataset.opt;
+ if(!P.multi){send({picks:[i]});return}sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i));sendLabel()});
+$('#opts').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const a=[...document.querySelectorAll('#opts .opt')],j=a.indexOf(document.activeElement);if(j<0)return;e.preventDefault();a[(j+(e.key==='ArrowDown'?1:a.length-1))%a.length].focus()});
+addEventListener('keydown',()=>{kbd=true},true);addEventListener('pointerdown',()=>{kbd=false},true);
+$('#bCopy').onclick=copyBuild;
+$('#bSave').onclick=async()=>{try{const r=await dl.save({filename:fileName(),data:buildPrompt()});if(r?.status==='saved')toast('Build prompt saved as Markdown')}catch(e){toast(e?.code==='declined'?'Saving cancelled':'Saving is not possible here')}};
+$('#bPre').onclick=copyPre;$('#bPre2').onclick=copyPre;
+$('#bpBox').addEventListener('toggle',()=>{if($('#bpBox').open)$('#bp').textContent=buildPrompt()});
+$('#bNew').onclick=()=>{halt();push();S=blank();sel=new Set();$('#ans').value='';setMsg('');paint();$('#req').focus();toast('New interview. Undo brings the last one back.')};
+$('#bEx').onclick=()=>{halt();push();S=example();sel=new Set();$('#ans').value='';setMsg('');tab('chat');paint();toEnd()};
+$('#bUndo').onclick=()=>{if(!hist.length)return;halt();const prev=S;S=JSON.parse(hist.pop());const i=S.turns.length-1,was=prev.turns[i];sel=new Set();let own='';
+ if(i>=0&&S.turns[i].a==null&&prev.request===S.request&&was?.a!=null){if(S.turns[i].multi)sel=new Set(was.picks||[]);own=was.own??(was.picks?.length?'':was.a)}
+ setMsg('');paint();$('#ans').value=own;toast('Undone')};
+$('#tChat').onclick=()=>{tab('chat');toEnd()};$('#tSide').onclick=()=>tab('side');
+const EXS=['We need an app so our volunteers can sign up for shifts.','I want a chatbot for our web shop that answers customer questions.','Make me a dashboard that shows how our sales are doing.'];
+$('#exs').innerHTML=EXS.map((t,i)=>`<button type="button" data-ex="${i}">${esc(t)}</button>`).join('');
+$('#exs').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;$('#req').value=EXS[+b.dataset.ex];$('#req').focus()});
+
+/* example interview, half-way, with fictional answers */
+function example(){const o=blank();o.ex=true;o.request='Can you build us a chatbot for our web shop? We sell bicycle parts and get far too many emails.';o.reqGot='Noted from the prompt: the title.';
+ o.turns=[['You asked for a chatbot. What should be different once it is there, and for whom?','We answer the same three questions all day: where is my order, can I send this back, and will this part fit my bike. That’s about 15 hours a week between the three of us.','Noted: the problem and the wants.'],
+  ['What would go wrong if it gave a customer a wrong answer?','A wrong answer about a refund costs us more than no answer at all.','Noted: the wants and side effects.'],
+  ['When do these questions come in, and how long do customers wait for an answer now?','Half our orders come in after nine at night, and those customers wait until the next morning. Some order elsewhere in the meantime.','Noted: the problem and the wants.'],
+  ['Who else is affected? What does customer service need from it?','Customers must always be able to reach a real person. And it has to sound like us, not like a robot.','Noted: the wants and users.'],
+  ['Picture it working a year from now. What is different? Please leave the chatbot out of it.','Customers get the right answer at any hour, and we spend our time on the questions that actually need one of us.','Noted: the goal.'],
+  ['How would you know it works? I suggest two requirements: at least 60% of routine questions answered without staff, and at least 95% correct on a test set of 60 past questions.','Yes, both are right. Below sixty percent it isn’t worth it.','Noted: the objectives.',[['Yes, both are right'],['Lower: 40% without staff is enough','Saves less time, but is easier to reach'],['Higher: 80% without staff','Needs more work on the answers']],[0],'Below sixty percent it isn’t worth it.'],
+  ['What must it never do, and are there limits I should know about?','Promise a refund or a discount we haven’t decided on. And customer data stays in the EU, our privacy statement says so.','Noted: side effects and constraints.'],
+  ['What may it cost to run, and what is the budget?','It shouldn’t cost more than a part-time helper would. We have about 12,000 euros for the first year.','Noted: the objectives and the budget.'],
+  ['Who keeps what it knows up to date?','Customer service. Our return rules and stock change every week; I don’t want to call a developer for that.','Noted: the wants, the objectives, users and functions.']].map(([q,a,got,op,picks,own])=>({q,why:'',opts:(op||[]).map(([label,detail=''])=>({label,detail,sug:false})),multi:false,note:'',a,got,picks:picks||[],own:own??(picks?'':a)}));
+ o.turns.push({q:'Before we settle on a custom chatbot: which of these should I weigh against it?',why:'Compare alternatives before choosing one.',multi:true,opts:[{label:'The AI add-on of our helpdesk',detail:'Ready-made, but cannot look up order status',sug:false},{label:'Better help pages',detail:'Tracking links emailed after every order; no new software',sug:true},{label:'A helper for the evening hours',detail:'Answers everything, for about €1,200 a month',sug:false}],note:'So far the need is correct answers at any hour and less staff time, and a wrong refund answer is worse than none. Customer service must be able to keep it up to date without a developer.',a:null});
+ o.spec={title:'Support assistant for Fieldspoke Cycle Parts',
+  problem:'Three staff answer about 600 customer emails a month. Two thirds ask where an order is, whether something can be sent back, or whether a part fits. That takes about 15 hours a week, and customers who write in the evening wait until the next morning, so some order elsewhere.',
+  wants:['We answer the same three questions all day: where is my order, can I send this back, and will this part fit my bike.','A wrong answer about a refund costs us more than no answer at all.','Half our orders come in after nine at night, and those customers wait until the next morning.','Customers must always be able to reach a real person.','It has to sound like us, not like a robot.','It shouldn’t cost more than a part-time helper would.','Our return rules and stock change every week; I don’t want to call a developer for that.'].map((text,i)=>({id:'N'+(i+1),text,who:'Owner'})),
+  goal:'Customers get a correct answer to routine questions at any hour, and staff spend their time on the questions that need a person.',
+  objectives:[['Routine questions answered without staff','Share of questions about orders, returns and fit answered without a handover, day and night','At least 60% from the second month','R',0,['N1','N3']],['Correct answers','Share of a test set of 60 past questions answered correctly, as judged by customer service','At least 95%','R',0,['N2']],['A person is always within reach','Every conversation offers a handover, and the handover arrives with the whole conversation','Yes, in every conversation','R',0,['N4']],['Sounds like the shop','Customer service’s rating of 20 sample answers, 1 to 5','As high as possible','W',30,['N5']],['Low running costs','Cost per month of hosting and language model','As low as possible, at most what a part-time helper costs','W',40,['N6']],['Easy to keep up to date','Minutes customer service needs to change a return rule and see it used','As few as possible','W',30,['N7']]].map(([text,measure,target,type,weight,from],i)=>({id:'O'+(i+1),text,measure,target,type,weight,from})),
+  sideEffects:['Customers act on a confident but wrong answer','The assistant promises a refund or discount the shop has not decided on'],
+  constraints:['Customer data stays in the EU, because the privacy statement promises it'],
+  alternatives:[{name:'Custom chatbot on the shop’s own data',note:'Meets all requirements so far',chosen:false}],
+  users:[{role:'Customer',tasks:'asks about orders, returns and parts in the shop'},{role:'Customer service',tasks:'handles handovers and keeps return rules and stock up to date'}],
+  functions:[{id:'F1',name:'Order status',serves:'O1',priority:'M',criteria:['The assistant asks for the order number and email address, and shows the status only when both match.','The answer includes the carrier’s tracking link.']},{id:'F2',name:'Hand over to a person',serves:'O3',priority:'M',criteria:['Asking for a person works at any point, including as the first message.']},{id:'F3',name:'Keep the sources up to date',serves:'O6',priority:'M',criteria:['Customer service changes a return rule in an admin screen, and the assistant uses it within 5 minutes.','Every change records who made it and when.']}],
+  budget:'€12,000 for the first year',
+  assumptions:['Assumed: customer service answers handovers within one working day.']};
+ o.open={alternatives:'Only one alternative weighed'};
+ return o}
+
+/* boot */
+const sP=(async()=>{try{return await window.claude?.use?.('sample')||null}catch(e){return null}})();
+sP.then(s=>{sample=s;sState=s?'ok':'none';if(!s&&!$('#startMsg').textContent)$('#startMsg').textContent='Claude is not available in this view, so the interview cannot run here. Copy the interviewer prompt below and use it in any AI chat.';if(S)paint()});
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}if(dl)$('#bSave').hidden=false})();
+window.claude?.hot?.snapshot?.(()=>S);
+const valid=o=>o&&typeof o==='object'&&typeof o.request==='string'&&Array.isArray(o.turns)&&o.spec&&typeof o.spec==='object';
+const fixT=t=>({...t,opts:(Array.isArray(t.opts)?t.opts:[]).map(o=>typeof o==='string'?{label:o,detail:'',sug:false}:o).filter(o=>o&&o.label),multi:!!t.multi});
+const boot=d=>{let o=valid(d)?d:null;if(!o){try{o=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}S=valid(o)?{...blank(),...o}:blank();S.turns=S.turns.map(fixT);paint();toEnd()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
