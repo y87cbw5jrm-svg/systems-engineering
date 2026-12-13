@@ -2,6 +2,8 @@
 
 **Live site:** https://y87cbw5jrm-svg.github.io/systems-engineering/
 
+**Artifact version:** https://claude.ai/artifact/GBywB3syW4FBwExZ31Po8T (sign in with your Claude account to run the interview)
+
 ## Running it
 
 Claude runs the interview, so it runs only on claude.ai. Anywhere else, such as the live site or
