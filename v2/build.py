@@ -1,7 +1,7 @@
 from pathlib import Path
 import base64, mimetypes, re, json
 ROOT=Path(__file__).parent
-FILES=['profiles.js','logic.js','prompt.js','ui.js']
+FILES=['profiles.js','logic.js','prompt.js','icons.js','art.js','ui.js']
 def bundle(offline=False):
     src=ROOT/'src'
     css=(src/'style.css').read_text()
@@ -14,9 +14,9 @@ def bundle(offline=False):
     css=re.sub(r"url\('(assets/[^']+)'\)",url,css)
     js='\n'.join((src/f).read_text() for f in FILES)
     js="(()=>{'use strict';\nconst OFFLINE="+json.dumps(offline)+";\n"+js+"\n})();"
-    font_licences='\n\n'.join((ROOT/'assets'/n).read_text() for n in ['dm-sans-license.txt','newsreader-license.txt'])
+    licences='\n\n'.join((ROOT/'assets'/n).read_text() for n in ['instrument-sans-license.txt','lucide-license.txt'])
     markup=(src/'index.html').read_text().replace('/*CSS*/',css).replace('/*JS*/',js)
-    return markup.replace('</body>', '<script type="text/plain" id="font-licences">'+font_licences+'</script>\n</body>')
+    return markup.replace('</body>', '<script type="text/plain" id="licences">'+licences+'</script>\n</body>')
 if __name__=='__main__':
     dst=ROOT/'dist'
     dst.mkdir(exist_ok=True)

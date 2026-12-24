@@ -4,7 +4,7 @@ Systems Engineering turns a rough project idea into an editable AI prompt and a 
 
 ## Using Systems Engineering
 
-1. Open [version 2](https://y87cbw5jrm-svg.github.io/systems-engineering/v2/) or [download the ZIP](https://github.com/y87cbw5jrm-svg/systems-engineering/archive/refs/tags/v2.zip), extract it and open **v2/index.html** in a browser. Enter an idea or choose one of the examples, then select **Start brief**. Plain text and Markdown notes are accepted up to 8,000 characters in total.
+1. Open [version 2](https://y87cbw5jrm-svg.github.io/systems-engineering/v2/) or [download the ZIP](https://github.com/y87cbw5jrm-svg/systems-engineering/archive/refs/heads/main.zip), extract it and open **v2/index.html** in a browser. Enter an idea or choose one of the examples, then select **Start brief**. Plain text and Markdown notes are accepted up to 8,000 characters in total.
 2. Choose an answer or write your own. Use **Add a detail** for exceptions, thresholds and examples. Under requirements, select only the conditions that would make you reject an otherwise excellent proposal.
 3. Use **View brief** to inspect decisions. A label identifies details recognised in your initial description. You can change them, including the project type.
 4. Review the brief and change the suggested acceptance checks where necessary. **Ask another question** can explore your references, a potential failure, scope or another design choice. If you want to see alternatives, choose the comparison option during the interview.
@@ -24,7 +24,7 @@ The checks catch empty answers and some incompatible numeric bounds. They cannot
 
 **My briefs** stores drafts and finished prompts in this browser’s local storage. They are unencrypted and specific to that browser profile and origin. Some browsers block storage for local files. Keep a downloaded copy of important work. Deleting a brief removes its local record. Clearing site data can remove all briefs. Avoid confidential material on shared devices.
 
-The standalone HTML contains the built-in interview, fonts and artwork. It needs no account, API key, installation or network request. The local Python server can optionally use a language model running on your own machine. It receives a short excerpt of the project and selected answers to propose a relevant question. Its output can be replaced. The server does not save project records or send them to an external model provider. Suggestions can be mistaken.
+The standalone HTML contains the built-in interview, typeface, icons and artwork. It needs no account, API key, installation or network request. The local Python server can optionally use a language model running on your own machine. It receives a short excerpt of the project and selected answers to propose a relevant question. Its output can be replaced. The server does not save project records or send them to an external model provider. Suggestions can be mistaken.
 
 ## Running the source
 
@@ -56,4 +56,12 @@ Run `node --test tests/core.cjs` for the interview and prompt tests. Browser che
 
 Run `python tests/standalone.py` to test the bundled file with the network disabled and its initial document supplied by Playwright. Run `python tests/live.py` with the optional model running to exercise both early and late suggestions. Use `python build/pack.py` to rebuild the archive.
 
-The illustration was drawn for Systems Engineering using `build/landscape.js`. The typefaces are Newsreader and DM Sans, with their SIL Open Font Licences included in the assets and the HTML. The interview applies the distinction between requirements and wishes in N. F. M. Roozenburg and J. Eekels, *Product Design: Fundamentals and Methods* (1995), especially pp. 131–155. The app and its decisions about when to ask questions are an independent implementation.
+### Look
+
+Systems Engineering looks like the [Agent harness](https://github.com/y87cbw5jrm-svg/agent-harness), [Meeting](https://github.com/y87cbw5jrm-svg/blind-round) and [Wicked Problems](https://github.com/y87cbw5jrm-svg/wicked-problems). The five parts of a brief are stations on a red line, and the question hangs from the part it belongs to. Each part has one colour, always next to its icon or its name: Project is blue, Purpose pink, Requirements yellow, Priorities lilac and Review mint. The colours are defined at the top of `src/style.css`, the faces and the line are drawn in `src/art.js`. The page follows the light or dark setting of the device.
+
+The typeface is Instrument Sans, under the SIL Open Font Licence. The icons are from [Lucide](https://lucide.dev), under the ISC and MIT licences. All three licences are included in the assets and in the HTML.
+
+### Method
+
+The interview applies the distinction between requirements and wishes in N. F. M. Roozenburg and J. Eekels, *Product Design: Fundamentals and Methods* (1995), especially pp. 131–155. The app and its decisions about when to ask questions are an independent implementation.

@@ -1,6 +1,6 @@
 # Systems Engineering
 
-[**Open version 2**](https://y87cbw5jrm-svg.github.io/systems-engineering/v2/) · [Download ZIP](https://github.com/y87cbw5jrm-svg/systems-engineering/archive/refs/tags/v2.zip) · [Release notes](https://github.com/y87cbw5jrm-svg/systems-engineering/releases/tag/v2) · [Source and instructions](v2/)
+[**Open version 2**](https://y87cbw5jrm-svg.github.io/systems-engineering/v2/) · [Download ZIP](https://github.com/y87cbw5jrm-svg/systems-engineering/archive/refs/heads/main.zip) · [Release notes](https://github.com/y87cbw5jrm-svg/systems-engineering/releases/tag/v2) · [Source and instructions](v2/)
 
 Describe the project you have in mind. The interview asks one multiple-choice question at a time and turns your answers into a *programma van eisen* (PvE) and an editable prompt for an AI.
 

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         p.route(url,lambda r:r.fulfill(path=file,content_type='text/html; charset=utf-8'))
         p.goto(url)
         p.evaluate('document.fonts.ready')
-        assert p.evaluate("document.fonts.check('16px News') && document.fonts.check('16px DM')")
+        assert p.evaluate("document.fonts.check('16px Instrument Sans')")
         t.start(p,'Make me an app')
         t.choose(p,'v0');t.go(p)
         assert 'Which task' in p.locator('h1').inner_text()

@@ -8,12 +8,11 @@ root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,'build.py'],cwd=root,check=True)
 paths=[
     'README.md','build.py','serve.py','engine.py','build/model.py','build/pack.py',
-    'build/art.py','build/landscape.js',
-    'src/index.html','src/style.css','src/profiles.js','src/logic.js','src/prompt.js','src/ui.js',
-    'assets/lake.webp','assets/lake-small.webp',
-    'assets/dm-sans-latin-wght-normal.woff2','assets/dm-sans-license.txt',
-    'assets/newsreader-latin-wght-normal.woff2','assets/newsreader-latin-wght-italic.woff2',
-    'assets/newsreader-license.txt','tests/browser.py','tests/look.py','tests/accessible.py',
+    'src/index.html','src/style.css','src/profiles.js','src/logic.js','src/prompt.js',
+    'src/icons.js','src/art.js','src/ui.js',
+    'assets/glow.webp','assets/lucide-license.txt',
+    'assets/instrument-sans-latin-wght-normal.woff2','assets/instrument-sans-license.txt',
+    'tests/browser.py','tests/look.py','tests/accessible.py',
     'tests/ask_model.py','tests/core.cjs','tests/live.py','tests/standalone.py',
     'dist/Systems-Engineering.html'
 ]

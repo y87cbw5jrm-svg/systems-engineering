@@ -1,40 +1,8 @@
-const glyphs={
-  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5q7 2 14 0M5 17.5q7-2 14 0"/>',
-  arrow:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
-  back:'<path d="M20 12H4m7-7-7 7 7 7"/>',
-  chevron:'<path d="m9 6 6 6-6 6"/>',
-  check:'<path d="m4.5 12.5 5 5 10-11"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
-  close:'<path d="m6 6 12 12M6 18 18 6"/>',
-  edit:'<path d="m15 5 4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15zM4 20l5-1-4-4m7 5h8"/>',
-  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4M7 14h2m3 0h2m-7 3h2"/>',
-  history:'<path d="M3 12a9 9 0 1 1 2.6 6.4M3 6v6h6M12 7v5l3 2"/>',
-  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1-1.5 2M12 17v.1"/>',
-  file:'<path d="M5 5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM13 3v6h6M8 13h8m-8 4h6"/>',
-  folder:'<path d="M3 18V6a2 2 0 0 1 2-2h6l2 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/>',
-  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
-  download:'<path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
-  code:'<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
-  palette:'<path d="M11 21a9 9 0 1 1 10-9c0 3-2 4-5 4h-3c-3 0 2 5-2 5Z"/><circle cx="7" cy="12" r=".7"/><circle cx="10" cy="8" r=".7"/><circle cx="15" cy="9" r=".7"/>',
-  search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
-  box:'<path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 5l9 5"/>',
-  film:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/>',
-  shapes:'<path d="m8 10 4-7 4 7z"/><circle cx="17" cy="17" r="4"/><rect x="3" y="13" width="7.5" height="7.5" rx="1"/>',
-  trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/>',
-  rotate:'<path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5m5 5a9 9 0 0 1-15 6l-3-3m0 5v-5h5"/>',
-  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-  spark:'<path d="M10 4c.5 7 1.5 8 8 9-6.5 1-7.5 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9ZM19 2v6m-3-3h6"/>',
-  print:'<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>',
-  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
-  attach:'<path d="m9 12 6-6a3 3 0 0 1 4 4L9 20a5 5 0 1 1-7-7L12 3M5 16 15 6"/>'
-};
-const svg=(k,size=19)=>`<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${glyphs[k]||''}</svg>`;
-const boat=`<svg aria-hidden="true" class="boat" width="39" height="39" viewBox="0 0 44 43" fill="currentColor">
-<path d="M20.7 2.2 4 27.1l16.7-2.2V2.2Z"/><path d="m23.1 8.3 15.8 18.5-15.8-1.9V8.3Z" opacity=".8"/>
-<path d="m1 30.1 20.7-2.7L43 30.1 34.4 38c-4.1-.4-8.6-1.7-12.5-1.7-4.3 0-8.9 1.4-12.9 1.7L1 30.1Z"/></svg>`;
 const esc=s=>String(s??'').replace(/[<>"'&]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=sel=>document.querySelector(sel);
 const $$=sel=>Array.from(document.querySelectorAll(sel));
+/* The five parts of a brief, each with its own colour and icon everywhere in the app. */
+const tones=['project','purpose','must','wish','review'];
 const iconBtn=(action,icon,label,extra='')=>`<button type="button" class="icon-btn" data-do="${action}" title="${esc(label)}" aria-label="${esc(label)}" ${extra}>${svg(icon)}</button>`;
 const btn=(action,text,classes='',extra='')=>`<button type="button" data-do="${action}" class="${classes}" ${extra}>${text}</button>`;
 const stage=$('#stage'),modal=$('#modal');
@@ -64,33 +32,48 @@ function toast(text,ms=3100){
   timer=setTimeout(()=>$('#toast').classList.remove('show'),ms);
 }
 function header(){
-  $('#navigation').innerHTML=`<button class="brand" data-do="home" aria-label="Systems Engineering home">${boat}<span>Systems <span class="brand-end">Engineering</span></span></button>
-    <div class="nav-tools">${btn('library',svg('folder',19)+'My briefs','my-briefs')}
-    <span class="divider"></span>${iconBtn('help','help','How Systems Engineering works')}</div>`;
+  $('#navigation').innerHTML=`<button type="button" class="brand" data-do="home" aria-label="Systems Engineering home">${me()}<span>Systems <span>Engineering</span></span></button>
+    <div class="nav-tools">${btn('library',svg('folder')+'<span>My briefs</span>','my-briefs')}
+    ${iconBtn('help','help','How Systems Engineering works')}</div>`;
 }
 function mount(view,html,keep=false){
   document.body.dataset.view=view;stage.innerHTML=html;header();
   if(!keep){window.scrollTo({top:0,behavior:'instant'});stage.querySelector('h1')?.focus({preventScroll:true})}
 }
+const partsInShort=[
+  'What kind of project it is, and what the AI should deliver.',
+  'Who it is for, and what it should achieve.',
+  'What you’d reject the work for missing, and the limits it must respect.',
+  'What decides between two good results, and how you’ll check them.',
+  'Change any answer, then copy the finished prompt into the AI you use.'
+];
 function home(){
   userProject=null;editing=false;current=null;
-  mount('home',`<section class="home-wrap">
+  mount('home',`<section class="wrap begin">
     <h1 tabindex="-1">What do you have <em>in mind?</em></h1>
     <p class="lede">Start with a rough idea. Answer a few questions to turn it into a clear brief for AI.</p>
-    <form class="composer" id="new-brief">
-      <textarea id="idea" aria-label="Your project idea" placeholder="Describe what you’d like the AI to create…" maxlength="8000" rows="3" aria-describedby="idea-error">${esc(writing)}</textarea>
-      <div class="compose-actions">
-        <button type="button" class="attach" data-do="attach">${svg('attach',18)}<span>Add notes</span></button>
-        <input type="file" id="notes" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
-        <span id="charcount" aria-live="polite"></span>
-        <button type="submit" class="primary">Start brief ${svg('arrow',20)}</button>
-      </div>
-    </form>
-    <div id="idea-error" class="error" role="alert"></div>
-    <div class="samples"><span>Try an example</span><div class="sample-list">
-      ${samples.map(([i,s],n)=>btn('sample',svg(i,16)+esc(s),'chip',`data-index="${n}"`)).join('')}
-    </div></div>
-  </section>`);
+    <div class="glow hero">
+      <div class="peek">${crew()}</div>
+      <form class="composer" id="new-brief">
+        <div class="prompt">
+          <textarea id="idea" aria-label="Your project idea" placeholder="Describe what you’d like the AI to create…" maxlength="8000" rows="3" aria-describedby="idea-error">${esc(writing)}</textarea>
+          <div class="compose-actions">
+            <button type="button" class="soft attach" data-do="attach">${svg('attach',18)}<span>Add notes</span></button>
+            <input type="file" id="notes" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+            <span id="charcount" aria-live="polite"></span>
+            <button type="submit" class="primary">Start brief ${svg('arrow')}</button>
+          </div>
+        </div>
+        <div id="idea-error" class="error" role="alert"></div>
+        <div class="samples"><span>Try an example</span><div class="sample-list">
+          ${samples.map(([i,s],n)=>btn('sample',svg(i)+`<span>${esc(s)}</span>`+svg('up',18),'chip',`data-index="${n}"`)).join('')}
+        </div></div>
+      </form>
+    </div>
+  </section>
+  <section class="canvas how"><div class="wrap"><h2>How it goes</h2>
+    <ol class="route">${partsInShort.map((text,i)=>`<li>${i?wire(i)+'<i class="turn"></i>':''}<div class="node">${tile(tones[i],tones[i])}<div><h3>${areas[i]}</h3><p>${text}</p></div></div></li>`).join('')}</ol>
+  </div></section>`);
   $('#new-brief').addEventListener('submit',e=>{e.preventDefault();start()});
   $('#idea').addEventListener('input',textChanged);
   $('#notes').addEventListener('change',readFile);
@@ -170,13 +153,27 @@ function showState(){
   if(p.stage==='review'&&!pending(p).length)return review();
   ask(questions(p).some(q=>q.id===p.step)?p.step:pending(p)[0]?.id||'deliver');
 }
-function progress(area){
-  return `<div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${area+1}" aria-label="Step ${area+1} of 5. ${areas[area]}">${areas.map((name,i)=>`<span class="${i<=area?'lit':''}" ${i===area?'aria-current="step"':''}></span>`).join('')}</div>`
+/* The parts as stations on a line. A part has its colour once all of its questions have an answer. */
+function progress(area,p){
+  const qs=questions(p),left=pending(p),done=i=>qs.some(q=>q.area===i)&&!left.some(q=>q.area===i);
+  return `<div class="flow" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${area+1}" aria-label="Step ${area+1} of 5. ${areas[area]}" style="--at:${area}">${areas.map((name,i)=>{
+    const state=i===area?'cur':done(i)?'past':'fut';
+    return `<div class="station ${state}">${i?wire(i,state==='fut'):''}<div class="node">${tile(tones[i],state==='fut'?'':tones[i],state==='past')}<b>${name}</b></div></div>`
+  }).join('')}<div class="into ${area>2&&area<4?'bent':''}"></div></div>`
 }
-function projectLine(p){
+function projectLine(p,brief=true){
   const k=kindOf(p);
-  return `<div class="project-line">${btn('original',svg(profiles[k]?.icon||'file',17)+`<span>${esc(titleFor(p))}</span>`+svg('edit',14),'project-name','aria-label="Edit project idea"')}
-  ${btn('preview',svg('eye',17)+'View brief','preview-btn')}</div>`;
+  return `<div class="project-line">${btn('original',svg(profiles[k]?.icon||'file',18)+`<span>${esc(titleFor(p))}</span>`+svg('edit',16),'project-name','aria-label="Edit project idea"')}
+  ${brief?btn('preview',svg('eye',18)+'View brief','secondary preview-btn'):''}</div>`;
+}
+/* On a wide screen the brief grows next to the questions. */
+function soFar(p){
+  const known=questions(p).filter(q=>!answerProblem(q,p.answers[q.id]));
+  return `<section class="side" aria-labelledby="so-far"><div class="panel"><h2 id="so-far">Your brief so far</h2>
+    <p class="said">${esc(shorten(p.idea,260))}</p>
+    ${areas.map((name,i)=>[name,i,known.filter(q=>q.area===i)]).filter(([,,rows])=>rows.length).map(([name,i,rows])=>`<div class="part">${tile(tones[i],tones[i])}<div><h3>${name}</h3>
+      ${rows.map(q=>btn('edit-answer',`<span><span class="sr">Edit </span>${esc(q.name)}<b>${esc(choiceText(q,p.answers[q.id]).split('\n').map(line=>shorten(line,110)).slice(0,6).join('\n'))}</b></span>`+svg('edit',16),'known',`data-id="${esc(q.id)}"`)).join('')}</div></div>`).join('')}
+  </div></section>`;
 }
 function optionHTML(o,n,q){
   const a=working, on=has(a,o.id), id='ans-'+o.id;
@@ -192,7 +189,7 @@ function optionHTML(o,n,q){
   }
   return `<div class="choice ${on?'on':''}" data-choice="${o.id}">
      <label for="${id}" class="option"><input id="${id}" type="${type}" name="choice" value="${o.id}" ${on?'checked':''}>
-      <span class="mark ${q.multi?'square':''}">${svg('check',14)}</span>${o.icon?svg(o.icon,18):''}
+      ${o.icon?tile(o.icon,tones[q.area]):''}<span class="mark ${q.multi?'square':''}">${svg('check',14)}</span>
       <span class="option-text">${esc(o.label)}${o.fromIdea?' <span class="tag">From your idea</span>':''}</span></label>
       ${o.test&&q.id==='must'?`<div class="criterion" ${on?'':'hidden'}>${esc(o.test)}</div>`:''}
       ${input}
@@ -209,31 +206,30 @@ function ask(id,edit=false,initial=null,source=null){
   const last=!remaining.length;
   const noteOpen=!!working.note||q.role==='reference';
   const retry=!edit&&(q.id==='focus'||(q.extra&&q.source==='local'));
-  mount('ask',`<section class="work-wrap">
+  mount('ask',`<section class="wrap work">
     ${projectLine(p)}
-    <div class="sheet ask-sheet">
-       ${progress(q.area)}
-       <div class="step-kicker"><span>${esc(areas[q.area])}</span><span class="mid-dot"></span><span>${edit?'Edit answer':'Question '+index}</span>
-       ${q.source==='local'?`<span class="ai-caption" title="A question suggested by the local model">${svg('spark',13)} Tailored</span>`:''}</div>
+    ${progress(q.area,p)}
+    <div class="two"><form id="qa" class="${tones[q.area]}">
+      <div class="sheet ask-sheet">
+       <div class="step-kicker">${me()}<span class="pill">${esc(areas[q.area])}</span><span>${edit?'Edit answer':'Question '+index}</span>
+       ${q.source==='local'?`<span class="ai-caption" title="A question suggested by the local model">${svg('spark',16)} Tailored</span>`:''}</div>
        <h1 id="question-title" tabindex="-1">${esc(q.label)}</h1>
        <p id="question-hint" class="sub">${esc(q.hint)}</p>
-       <form id="qa">
         <div class="options ${q.grid?'grid':''}" role="group" aria-labelledby="question-title" aria-describedby="question-hint">${q.options.map((o,n)=>optionHTML(o,n,q)).join('')}</div>
         <div class="minirow">
-          ${btn('detail',svg('plus',15)+'Add a detail','mini',`aria-controls="notes-area" aria-expanded="${noteOpen}" ${noteOpen?'hidden':''}`)}
-          ${retry?btn('another',svg('rotate',15)+'Different question','mini swap'):''}
+          ${btn('detail',svg('plus',18)+'Add a detail','mini',`aria-controls="notes-area" aria-expanded="${noteOpen}" ${noteOpen?'hidden':''}`)}
+          ${retry?btn('another',svg('rotate',18)+'Different question','mini swap'):''}
         </div>
         <div class="notes-area" id="notes-area" ${noteOpen?'':'hidden'}>
           <label class="field-title" for="detail-text">${q.role==='reference'?'Your reference or a description':'Additional detail'} ${q.role!=='reference'&&!working.note?' <span>Optional</span>':''}</label>
           <textarea maxlength="1600" id="detail-text" rows="2" data-field="note" placeholder="${q.role==='reference'?'A link or a description of the reference':'Anything else the AI should know about this answer?'}">${esc(working.note)}</textarea>
         </div>
-        <p id="answer-error" role="alert" class="error"></p>
-        <div class="actions">
-          ${btn('back',svg('back',17)+(edit?'Cancel':'Back'),'soft')}
-          <button type="submit" class="primary">${edit?'Save answer':last?'Review brief':'Continue'} ${svg('arrow',18)}</button>
-        </div>
-       </form>
-    </div>
+      </div>
+      <div class="actions"><p id="answer-error" role="alert" class="error"></p>
+        ${btn('back',svg('back')+(edit?'Cancel':'Back'),'secondary')}
+        <button type="submit" class="primary">${edit?'Save answer':last?'Review brief':'Continue'} ${svg('arrow')}</button>
+      </div>
+    </form>${soFar(p)}</div>
   </section>`);
   $('#qa').addEventListener('change',e=>{if(e.target.name==='choice')selectOption(e.target.value)});
   $('#qa').addEventListener('input',e=>{
@@ -340,11 +336,12 @@ function answerRow(q,p,all=false){
     const checks=checksFor(p,q,a);
     if(checks.length){
       inner=checks.map(({condition,check},n)=>`<span class="answer-value">${esc(condition)}</span>
-        <span class="answer-check">${svg('check',15)}<span>${esc(check)}${all?' '+btn('check-edit','Edit check','edit-check',`data-id="${esc(q.id)}" data-index="${n}"`):''}</span></span>`).join('')+
+        <span class="answer-check">${svg('check',12)}<span>${esc(check)}${all?' '+btn('check-edit','Edit check','edit-check',`data-id="${esc(q.id)}" data-index="${n}"`):''}</span></span>`).join('')+
         (a.note.trim()?`<span class="answer-value">${esc(a.note)}</span>`:'');
     }
   }
-  return `<div class="answer-row"><div class="answer-main"><div class="answer-label">${esc(title)}
+  // Under the heading Requirements, the first answer needs no label that says so again.
+  return `<div class="answer-row"><div class="answer-main"><div class="answer-label ${title===areas[q.area]&&!a?.inferred?'sr':''}">${esc(title)}
      ${a?.inferred?'<span class="tag">From your idea</span>':''}</div>${inner}</div>
      <div class="row-btns">${q.extra&&all?iconBtn('remove-extra','trash','Remove this question',`data-id="${esc(q.id)}"`):''}
      ${done||all?iconBtn('edit-answer','edit','Edit '+title,`data-id="${esc(q.id)}"`):''}</div></div>`
@@ -368,10 +365,14 @@ function changeCheck(p,id,n){
   $('#judge').focus()
 }
 function reviewBody(p,full=false){
-  return `<div class="answer-set"><div class="answer-row"><div class="answer-main">
-    <div class="answer-label">Original idea</div><span class="answer-value orig">${esc(p.idea)}</span>
-    </div>${iconBtn('original','edit','Edit original idea')}</div>
-    ${questions(p).map(q=>answerRow(q,p,full)).join('')}</div>`;
+  const qs=questions(p),h=full?'h2':'h3';
+  return `<div class="answer-set">${areas.slice(0,4).map((name,i)=>{
+    const rows=qs.filter(q=>q.area===i).map(q=>answerRow(q,p,full)).join('');
+    const idea=i?'':`<div class="answer-row"><div class="answer-main">
+      <div class="answer-label">Original idea</div><span class="answer-value orig" ${p.idea.length>240?'tabindex="0" role="region" aria-label="Original idea"':''}>${esc(p.idea)}</span>
+      </div>${iconBtn('original','edit','Edit original idea')}</div>`;
+    return rows?`<div class="part ${tones[i]}"><div class="part-head">${tile(tones[i],tones[i])}<${h}>${name}</${h}></div>${idea}${rows}</div>`:'';
+  }).join('')}</div>`;
 }
 function preview(){
   const p=userProject;
@@ -385,21 +386,23 @@ function review(returnTo=''){
   if(pending(p).length)return ask(pending(p)[0].id);
   current=null;editing=false;p.stage='review';p.step='';delete p.buffer;save();
   const issues=conflicts(p);
-  mount('review',`<section class="work-wrap review-wrap">
-    <div class="sheet review-sheet">${progress(4)}
-    <div class="step-kicker">Review <span class="mid-dot"></span> Programme of requirements</div>
+  mount('review',`<section class="wrap work">
+    ${projectLine(p,false)}
+    ${progress(4,p)}
+    <div class="sheet review-sheet">
+    <div class="step-kicker review">${me()}<span class="pill">Review</span><span>Programme of requirements</span></div>
     <h1 tabindex="-1">Does this capture your vision?</h1>
     <p class="sub">Check the requirements and how you’ll judge them. You can edit any answer or ask for another question.</p>
-    ${issues.length?`<div class="conflict" role="alert"><h2>Check two limits</h2>${issues.map(c=>`<p>“${esc(c.low.label)}” and “${esc(c.high.label)}” may conflict.</p>`).join('')}
+    ${issues.length?`<div class="conflict" role="alert">${tile('warning','bad')}<h2>Check two limits</h2>${issues.map(c=>`<p>“${esc(c.low.label)}” and “${esc(c.high.label)}” may conflict.</p>`).join('')}
     <p>Correct the limits below or confirm they apply to separate parts.</p>${btn('resolve','These apply to different parts','secondary')}</div>`:''}
-    ${btn('deepen',svg('plus',17)+'Ask another question','secondary top-deepen')}
+    ${btn('deepen',svg('plus')+'Ask another question','secondary top-deepen')}
     ${reviewBody(p,true)}
     <div class="review-tail"><h2>Ready to use this brief?</h2>
       <p class="sub">If a decision still feels unsettled, ask another question.</p>
-      <div class="review-actions">${btn('deepen',svg('plus',16)+'Ask another question','secondary')}
-        ${btn('approve','Yes, create my prompt '+svg('arrow',18),'primary',issues.length?'disabled':'')}</div>
+      <div class="review-actions">${btn('deepen',svg('plus')+'Ask another question','secondary')}
+        ${btn('approve','Yes, create my prompt '+svg('arrow'),'primary',issues.length?'disabled':'')}</div>
     </div></div>
-    ${btn('last',svg('back',16)+'Back to questions','soft end-link')}</section>`);
+    ${btn('last',svg('back')+'Back to questions','secondary end-link')}</section>`);
   if(returnTo){
     const el=$$('[data-do="edit-answer"]').find(b=>b.dataset.id===returnTo);
     el?.scrollIntoView({block:'center'});el?.focus({preventScroll:true})
@@ -408,22 +411,23 @@ function review(returnTo=''){
 function finalView(){
   const p=userProject;if(!ready(p))return review();
   current=null;p.stage='done';p.step='';save();
-  mount('done',`<section class="work-wrap review-wrap">
-    <div class="sheet final-sheet"><div class="final-kicker">${svg('check',16)} Brief complete</div>
+  mount('done',`<section class="wrap work narrow">
+    <div class="sheet final-sheet"><div class="glow cheer">${crew('happy')}</div>
+    <div class="final-kicker"><span class="pill review">${svg('check',16)} Brief complete</span></div>
     <h1 tabindex="-1">Your AI prompt is ready.</h1>
     <p class="sub">Copy it into the AI you want to use. You can also edit the text here.</p>
     <div class="output-tools">
-     ${btn('copy',svg('copy',17)+'Copy prompt','primary')}
-     ${btn('download',svg('download',17)+'Download','secondary','title="Download as a Markdown file"')}
+     ${btn('copy',svg('copy')+'Copy prompt','primary')}
+     ${btn('download',svg('download')+'Download','secondary','title="Download as a Markdown file"')}
      ${iconBtn('print','print','Print or save as PDF')}</div>
     ${p.previousManual?`<div class="past-edit">Your answers changed. ${btn('earlier','View earlier hand edits','mini')}</div>`:''}
     <label class="sr" for="final-text">Editable AI prompt</label>
     <textarea id="final-text" spellcheck="true" rows="16">${esc(actualPrompt(p))}</textarea>
     <div class="print-only"></div>
     <div class="output-info"><span id="counts"></span>${btn('restore','Restore generated text','mini',p.customPrompt?'':'hidden')}</div>
-    <div class="actions">
-     ${btn('review',svg('back',16)+'Review answers','soft')}
-     ${btn('new',svg('plus',16)+'New brief','soft')}
+    <div class="final-actions">
+     ${btn('review',svg('back')+'Review answers','secondary')}
+     ${btn('new',svg('plus')+'New brief','secondary')}
     </div></div>
   </section>`);
   const update=()=>{
@@ -448,8 +452,8 @@ async function copyPrompt(){
     catch{toast('The text is selected. Use your device’s Copy command.');return}
   }
   const button=$('[data-do="copy"]');if(!button)return;
-  button.innerHTML=svg('check',17)+'Copied';toast('Prompt copied');
-  setTimeout(()=>{if(button.isConnected)button.innerHTML=svg('copy',17)+'Copy prompt'},2000);
+  button.innerHTML=svg('check')+'Copied';toast('Prompt copied');
+  setTimeout(()=>{if(button.isConnected)button.innerHTML=svg('copy')+'Copy prompt'},2000);
 }
 function download(){
   const a=document.createElement('a'),raw=$('#final-text').value;
@@ -477,18 +481,20 @@ function help(){
     <h3>1. Describe the project</h3><p>A sentence is enough to start. Choose an example to try the interview.</p>
     <h3>2. Set the priorities</h3><p>Pick an answer or write your own. A requirement is something you’d reject the work for missing. A preference helps you choose between results that pass.</p>
     <h3>3. Decide when it’s ready</h3><p>Review the brief, change your answers or ask another question. Copy the finished prompt into your chosen AI. Systems Engineering does not start the project itself.</p>
-    <div class="privacy">${svg('lock',17)}<div><strong>Storage and privacy</strong>
+    <div class="privacy">${svg('lock')}<div><strong>Storage and privacy</strong>
     <p>${inMemoryOnly?'Browser storage is unavailable. Save a copy before leaving.':'Briefs are saved in this browser. You can delete them in My briefs.'} ${modelReady?'This private preview sends your idea and selected details to a model on this workspace for suggested questions. It uses no external AI service.':'The built-in interview works in your browser.'}</p></div></div></div>`)
 }
+/* A saved brief has the colour of the part it has got to. */
+const toneOf=p=>p.stage==='ask'?tones[questions(p).find(q=>q.id===p.step)?.area??0]:'review';
 function library(){
-  dialog('My briefs',`<div class="lib-head"><p class="sub">${inMemoryOnly?'Available during this session.':'Saved in this browser.'}</p>${btn('new',svg('plus',15)+'New brief','secondary small')}</div>
+  dialog('My briefs',`<div class="lib-head"><p class="sub">${inMemoryOnly?'Available during this session.':'Saved in this browser.'}</p>${btn('new',svg('plus')+'New brief','secondary')}</div>
   ${drafts.length?`<div class="draft-list">${drafts.map(p=>{
     const d=new Date(p.updated).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     return `<div class="draft-row"><button type="button" class="draft-title" data-do="open" data-id="${esc(p.id)}">
-    ${svg(profiles[kindOf(p)]?.icon||'file',20)}<span><strong>${esc(titleFor(p))}</strong><small>${p.stage==='done'?'Complete':p.stage==='review'?'Ready to review':'In progress'} · ${esc(d)}</small></span></button>
+    ${tile(profiles[kindOf(p)]?.icon||'file',toneOf(p),p.stage==='done')}<span><strong>${esc(titleFor(p))}</strong><small>${p.stage==='done'?'Complete':p.stage==='review'?'Ready to review':'In progress'} · ${esc(d)}</small></span></button>
     ${iconBtn('rename','edit','Rename brief',`data-id="${esc(p.id)}"`)}
     ${iconBtn('delete','trash','Delete brief',`data-id="${esc(p.id)}"`)}</div>`
-  }).join('')}</div>`:'<div class="empty-note">Your first brief will appear here as soon as you start answering questions.</div>'}`)
+  }).join('')}</div>`:`<div class="empty-note">${me()}<span>Your first brief will appear here as soon as you start answering questions.</span></div>`}`)
 }
 function rename(p){
   dialog('Name your brief',`<label class="field-title" for="rename">Brief name</label>
@@ -507,7 +513,7 @@ let ticket=0;
 function deepen(){
   const controls=[['smart','Ask about this project','spark'],['ambition','Scope of the first version','file'],['must','Additional requirements','check'],['style','Style and tone','palette'],['pitfalls','What to avoid','close'],['reference','A reference I have in mind','eye'],['freedom','What the AI can decide','shapes']];
   dialog('What needs more thought?',`<p class="sub">Choose a topic for the next question. You can return here as often as you like.</p>
-    <div class="more-list">${controls.map(([id,text,i])=>btn('more',svg(i,18)+`<span>${text}</span>`+svg('chevron',16),'more',`data-id="${id}"`)).join('')}</div>`)
+    <div class="more-list">${controls.map(([id,text,i])=>btn('more',tile(i,'wish')+`<span>${text}</span>`+svg('chevron'),'more',`data-id="${id}"`)).join('')}</div>`)
 }
 function unused(p,skip){
   const f=profiles[kindOf(p)]||profiles.other;
@@ -530,7 +536,7 @@ async function more(type){
     suggestion=p.alternative||p.suggestion;
     const asked=questions(p).map(q=>q.label);
     if(!suggestion||asked.includes(suggestion.question)){
-      dialog('One more decision',`<p class="sub" role="status">${svg('spark',16)} Finding a question for your project…</p>
+      dialog('One more decision',`<p class="sub finding" role="status">${me('busy')} Finding a question for your project…</p>
         <div class="dialog-actions">${btn('instant','Use a built-in question','secondary')}</div>`);
       suggestion=await requestChoice(p,'a new concrete scope choice, different from these earlier questions: '+[p.focus?.question,...p.extras.map(e=>e.question)].join(' '));
       if(t!==ticket||!modal.open||userProject!==p)return;
